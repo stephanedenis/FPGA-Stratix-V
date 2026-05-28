@@ -1,0 +1,37 @@
+# QSF Template — Kernel 2 : v14_graph_dijkstra
+# Stratix V GS — Microsoft Storey Peak
+#
+# Usage :
+#   Copier vers nipada_k2.qsf, ajuster les paramètres N_NODES/N_EDGES, puis :
+#   quartus_sh --flow compile nipada_k2
+#
+# Pour le graphe complet v35 : N_NODES=1753, N_EDGES~10000 (signés)
+# Pour le sous-graphe §334   : N_NODES=107,  N_EDGES=133 (simulé §371)
+
+set_global_assignment -name FAMILY "Stratix V"
+set_global_assignment -name DEVICE 5SGSKF40I3LNAC
+set_global_assignment -name TOP_LEVEL_ENTITY v14_graph_dijkstra
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+
+# RTL
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/v14_graph_dijkstra.sv
+
+# Paramètres (surcharger selon cible)
+# Sous-graphe §334 (simulé) :
+set_parameter -name N_NODES 107
+set_parameter -name N_EDGES 133
+# Graphe complet v35 (§372) :
+# set_parameter -name N_NODES 1753
+# set_parameter -name N_EDGES 10000
+
+# MEM paths (relatifs au répertoire de compilation)
+set_parameter -name MEM_SRC "../../Panini-Research/nipada/fpga/sim/graph_sub334_src.mem"
+set_parameter -name MEM_DST "../../Panini-Research/nipada/fpga/sim/graph_sub334_dst.mem"
+set_parameter -name MEM_WGT "../../Panini-Research/nipada/fpga/sim/graph_sub334_wgt.mem"
+
+# Timing
+set_global_assignment -name SDC_FILE nipada_k2.sdc
+
+# Stratégie
+set_global_assignment -name OPTIMIZATION_MODE "HIGH PERFORMANCE EFFORT"
+set_global_assignment -name ALLOW_REGISTER_RETIMING ON

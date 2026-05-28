@@ -1,0 +1,27 @@
+# QSF Template — Kernel 1 : v14_l2_distance
+# Stratix V GS — Microsoft Storey Peak
+#
+# Usage :
+#   Copier vers nipada_k1.qsf, ajuster les chemins RTL_DIR, puis :
+#   quartus_sh --flow compile nipada_k1
+#
+# Note : device 5SGSKF40I3LNAC — le ref design Microsoft utilise 5SGSMD5K1F40C1
+#        Les deux sont compatibles pinout pour les kernels NIPADA (pas de contraintes I/O)
+
+set_global_assignment -name FAMILY "Stratix V"
+set_global_assignment -name DEVICE 5SGSKF40I3LNAC
+set_global_assignment -name TOP_LEVEL_ENTITY v14_l2_distance
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+
+# RTL
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/v14_l2_distance.sv
+
+# Timing
+set_global_assignment -name SDC_FILE nipada_k1.sdc
+
+# Stratégie de synthèse
+set_global_assignment -name OPTIMIZATION_MODE "HIGH PERFORMANCE EFFORT"
+set_global_assignment -name ALLOW_REGISTER_RETIMING ON
+
+# Rapport
+set_global_assignment -name FLOW_ENABLE_RTL_VIEWER ON

@@ -1,0 +1,16 @@
+sim_build_k1/
+sim_build_k2/
+__pycache__/
+results.xml
+*.wlf
+transcript
+vsim.wlf
+output_files/
+db/
+incremental_db/
+*.rpt
+*.smsg
+*.summary
+*.qws
+nipada_k1.qsf
+nipada_k2.qsf
