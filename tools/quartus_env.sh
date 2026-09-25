@@ -29,8 +29,10 @@ done
 
 # Questa - Altera FPGA Edition : variable SALT_LICENSE_SERVER (liste séparée par ';').
 # C'est ce que faisait l'ancien .bashrc ; sans elle, vsim répond
-# « Invalid license environment ».
-for cand in "$HOME/.altera.quartus/questa_lic.dat"; do
+# « Invalid license environment ». On déclare les DEUX fichiers : la feature
+# intelqsimstarter peut venir de SW-QUESTA (Questa Starter) comme du fichier
+# d'évaluation Quartus (qui contient aussi intelqsim / alteramtivsim).
+for cand in "$HOME/.altera.quartus/questa_lic.dat" "$HOME/.altera.quartus/license.dat"; do
     if [ -f "$cand" ]; then
         case "${SALT_LICENSE_SERVER:-}" in
             *"$cand"*) ;;

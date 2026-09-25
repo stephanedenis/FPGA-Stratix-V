@@ -110,6 +110,22 @@ source tools/quartus_env.sh
 Le script vérifie le HOSTID avant de copier (c'est l'erreur qui coûte le plus de temps :
 `Invalid host`), puis place le fichier au bon endroit.
 
+
+### Quelle ligne choisir dans le SSLC (relevé du 2026-09-25)
+
+| Ligne | Verdict |
+|-------|---------|
+| `Quartus® Prime Software 90-Day Evaluation (Standard and Pro Editions)` — `EVALUATION-LIC` | ✅ **à prendre** : couvre l'édition **Standard** (donc Stratix V), 90 jours |
+| `Questa* - FPGA Starter Edition` — `SW-QUESTA` | ✅ **à prendre** : porte la feature `intelqsimstarter` exigée par `vsim` |
+| `Discontinued – Quartus® II Software` — `SW-QUARTUS-WE-FIX` | ❌ ancienne *Web Edition* (Quartus II) : ne connaît pas Stratix V |
+| Agilex, IP Ethernet/Nios V/MIPI/I3C, DSE, VDS… | ❌ hors sujet pour cette carte |
+
+Les deux lignes retenues doivent être affectées à **la même fiche ordinateur**, dont le
+*Primary Computer ID* est un NIC actuel de la machine (`64006a551b60` ou `64006a551b97`).
+
+> ⚠️ L'évaluation est limitée à **90 jours** (ici jusqu'au 2026-12-24) : suffisant pour tout
+> le bringup, mais pour un usage continu il faudra une licence achetée.
+
 ### Cas particuliers utiles
 
 | Besoin | Procédure |
