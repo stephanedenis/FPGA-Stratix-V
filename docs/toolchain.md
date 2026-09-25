@@ -73,27 +73,58 @@ Ce n'est donc pas une limitation Stratix V : **Quartus Prime Standard exige un f
 licence**. Le répertoire `~/.altera.quartus/` existe (créé par l'outil) mais est vide, et
 aucune variable `LM_LICENSE_FILE` n'est définie.
 
-### Procédure (licence FIXED, liée au NIC ID de la machine)
+### Procédure d'obtention — Self Service Licensing Center (SSLC)
 
-1. Créer un compte sur le **centre de licences Altera** et demander la licence
-   « Quartus Prime Standard Edition » (voie *no-cost* si elle est proposée).
-2. Récupérer le fichier `*.dat` (lié au **NIC ID** de `Hauru`).
-3. L'installer :
+> Centre de licences : **<https://www.altera.com/SSLC>**
+> Prérequis : un **compte Altera** + un premier enregistrement auprès du SSLC.
 
-```bash
-mkdir -p ~/.altera.quartus
-cp LR-xxxxxx_License.dat ~/.altera.quartus/license.dat
-source tools/quartus_env.sh     # positionne LM_LICENSE_FILE automatiquement
+**NIC ID de cette machine** (relevé par `lmutil lmhostid`) :
+
+```
+64006a551b97  (I210, enp6s0)      64006a551b60  (I217-LM, enp0s25)
 ```
 
-Variante graphique : au lancement de Quartus, la boîte « License Setup Required » propose
-aussi « *Alternatively, acquire no-cost licenses for the products below* ».
+1. **Se connecter** au SSLC (identifiant + code de vérification reçu par courriel).
+2. **Déclarer l'ordinateur** : menu *Computers and License Files* → onglet *All Computers*
+   → bouton **New**.
+   - *Computer Name* : `Hauru` (libre)
+   - *Computer Type* : **NIC ID**
+   - *License Type* : **FIXED** (licence locale)
+   - *Primary Computer ID* : `64006a551b60` (ou `64006a551b97` — un seul suffit)
+   - **Save**
+   > ⚠️ Un ordinateur enregistré **ne peut pas être supprimé** du SSLC.
+3. **Affecter la licence** : menu *Licenses* → *License Reports* → vue **New Licenses**
+   → cliquer sur le nom de licence (`L-…`) → section *Licensing Information* → icône
+   crayon à droite de *Primary Computer* → rechercher l'ordinateur créé à l'étape 2 → **Save**.
+   *(Si plusieurs licences achetées doivent aller sur ce NIC, il faut les scinder avant.)*
+4. **Générer le fichier** : bouton **Generate License** en haut à droite → vérifier que le
+   NIC ID apparaît sous *Assign an Existing Computer* → **Generate**.
+   Le fichier `.dat` **arrive par courriel**.
+5. **Installer** :
 
-Références : [procédure FIXED (Macnica)](https://www.macnica.co.jp/en/business/semiconductor/articles/altera/119037/),
-[centre de licences Altera](https://www.altera.com/support/support-resources/licensing/support-center).
+```bash
+bash tools/install_license.sh ~/Downloads/LR-xxxxxx_License.dat
+source tools/quartus_env.sh
+```
 
-> ⚠️ Si la licence Standard gratuite ne couvre pas Stratix V, le message d'erreur à la
-> première compilation nommera la *feature* manquante : le noter dans ce document.
+Le script vérifie le HOSTID avant de copier (c'est l'erreur qui coûte le plus de temps :
+`Invalid host`), puis place le fichier au bon endroit.
+
+### Cas particuliers utiles
+
+| Besoin | Procédure |
+|--------|-----------|
+| **Changer le NIC ID** d'une licence existante (re-hébergement) | [Macnica 130069](https://www.macnica.co.jp/business/semiconductor/articles/altera/130069/) — **max 3 changements** pendant la période de maintenance |
+| **Réémettre** un fichier de licence | [Macnica 130065](https://www.macnica.co.jp/business/semiconductor/articles/altera/130065/) — réémission illimitée depuis le SSLC |
+| **Licence gratuite** Questa - Altera FPGA **Starter** Edition | [Macnica 139706](https://www.macnica.co.jp/business/semiconductor/articles/altera/139706/) |
+| Licence Quartus fournie avec un **kit de développement** | [Macnica 130185](https://www.macnica.co.jp/business/semiconductor/articles/altera/130185/) |
+| Renouvellement de maintenance | [Macnica 130061](https://www.macnica.co.jp/business/semiconductor/articles/altera/130061/) |
+
+> ⚠️ Une licence **FIXED pour Questa** ne fonctionne **pas en accès distant** (bureau à
+> distance, VNC) — limitation connue d'Altera.
+>
+> ⚠️ Si la licence Standard ne couvre pas Stratix V, le message d'erreur à la première
+> compilation nommera la *feature* manquante : le noter dans ce document.
 
 ## 4. Chaîne JTAG (FT232H embarqué) — ✅ validée le 2026-09-25
 
