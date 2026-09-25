@@ -101,12 +101,48 @@ usb usb3-port13: unable to enumerate USB device
 - **Cycle d'alimentation du port tenté** (`echo 1 > disable; sleep 2; echo 0 > disable`) :
   **sans effet**, l'état reste `default`.
 
-### À tester (nécessite des mains)
-1. **Changer de câble** (le suspect n°1) — un câble de données, pas de charge.
-2. **Changer de port** : préférer un port USB 2.0 **arrière** (bus 5 ou 7, libres).
-3. Valider le port 13 avec un autre périphérique (clé USB) : s'il échoue aussi, le port est
-   en cause.
-4. Une fois énuméré : `lsusb | grep 0403`, puis décharger `ftdi_sio` avant OpenOCD.
+### ✅ Résolu le 2026-09-25 : c'était bien le câble
+
+Avec un **câble neuf**, le périphérique s'énumère immédiatement, **sur le même port 13** :
+
+```
+Bus 003 Device 044: ID 0403:6014 Future Technology Devices International, Ltd
+                    FT232H Single HS USB-UART/FIFO IC
+usb3-port13: state=configured
+ftdi_sio → /dev/ttyUSB0
+```
+
+Conclusion : l'ancien câble était un câble **sans lignes de données** (ou abîmé).
+`-71` (`EPROTO`) + état `default` figé = signature d'un problème **physique**, pas d'un
+problème FPGA. Le réflexe à garder : tester le câble **avant** de suspecter la carte.
+
+## 5bis. ✅ Chaîne JTAG validée (OpenOCD + FT232H)
+
+```
+$ openocd -f interface/ftdi/um232h.cfg -c "adapter speed 2000" -c "transport select jtag" \
+      -c "jtag newtap auto0 tap -irlen 10 -expected-id 0x029070dd" \
+      -c "init" -c "scan_chain" -c "shutdown"
+
+Info : JTAG tap: auto0.tap tap/device found: 0x029070dd (mfg: 0x06e (Altera), part: 0x2907, ver: 0x0)
+   TapName             Enabled  IdCode     Expected   IrLen IrCap IrMask
+-- ------------------- -------- ---------- ---------- ----- ----- ------
+ 0 auto0.tap              Y     0x029070dd 0x029070dd    10 0x01  0x03
+```
+
+- **Fonctionne en utilisateur normal, sans root** : OpenOCD détache lui-même `ftdi_sio`
+  (auto-detach libusb). `modprobe -r ftdi_sio` est inutile.
+- OpenOCD **0.12.0** installé via `zypper install openocd`.
+- Part `0x2907` identifié comme **Altera** → IDCODE attendu confirmé.
+- Conséquence pratique : **le driver JTAG maison pour Quartus n'est pas indispensable**.
+  On peut programmer via un fichier **SVF** (`tools/jtag_program_svf.sh`), ce qui évite
+  `jtagd` et toute compilation de driver.
+- Outil : `bash tools/jtag_scan.sh`.
+
+### Reste à faire côté JTAG
+- **Sauvegarder la flash de configuration d'usine** (nécessite un design SFL ou un
+  programmateur EEPROM externe — pas faisable tant qu'on ne peut pas compiler).
+- Rappel : programmer en **SVF** écrit dans la SRAM de configuration (volatile) — le
+  bitstream d'usine reste intact dans la flash. C'est le mode sans risque pour débuter.
 
 ## 6. Ce que la carte sait faire (repères de performance)
 

@@ -36,6 +36,8 @@ docs/
 
 tools/
   host_check.sh             Diagnostic hôte + carte (PCIe, slots, NVLink, USB, outils)
+  jtag_scan.sh              Scan chaîne JTAG (OpenOCD + FT232H, sans root)
+  jtag_program_svf.sh       Programmation FPGA via SVF (sans driver Quartus)
   quartus_env.sh            Environnement Quartus 21.1 (à sourcer)
   setup_compat_libs.sh      Rend Quartus exécutable sur Tumbleweed (sans sudo)
   fetch_reference_design.sh Récupère les designs communautaires dans references/
@@ -71,7 +73,7 @@ tools/
 | 2ᵉ carte | **Slot2_CPU2 (×16 Gen3) est libre** → ajout local possible |
 | NVLink | 2× Quadro RTX 5000, **25,78 Go/s** par lien |
 | Quartus | démarre ✅ — **attend une licence** pour le NIC de cette machine |
-| JTAG USB | périphérique vu mais **non énuméré** (port 13 en état `default`) |
+| JTAG | ✅ **chaîne validée** : IDCODE `0x029070dd` via OpenOCD + FT232H, sans root |
 
 Diagnostic complet : `bash tools/host_check.sh` — détails : `docs/journal-bringup.md`.
 
@@ -108,7 +110,8 @@ NIPADA_SIM_DIR=~/GitHub/Panini-Research/nipada/fpga/sim make sim2  # Kernel 2
 
 1. **Licence Quartus** : obtenir un fichier `.dat` pour le NIC `64006a551b97` →
    `cp <licence>.dat ~/.altera.quartus/license.dat` (voir `docs/toolchain.md` §3).
-2. **Câble USB/JTAG** : changer de câble et de port, puis `bash tools/host_check.sh`.
+   *Seul point bloquant restant.*
+2. JTAG : ✅ fait (`bash tools/jtag_scan.sh` → `0x029070dd`).
 3. Synthèse : `cp qsf/nipada_k1.qsf.template nipada_k1.qsf && quartus_sh --flow compile nipada_k1`
 4. Rapports fmax / ALM / DSP / M20K.
 5. Récupérer le design de référence : `bash tools/fetch_reference_design.sh`

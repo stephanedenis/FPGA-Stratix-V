@@ -46,16 +46,20 @@ export QUARTUS_ROOTDIR=$HOME/intelFPGA/21.1/quartus
 export PATH=$QUARTUS_ROOTDIR/bin:$HOME/altera_pro/26.1/questa_fse/bin:$PATH
 ```
 
-### JTAG — ⚠️ pas de USB-Blaster
+### JTAG — ⚠️ pas de USB-Blaster — ✅ validé le 2026-09-25
 
-La carte expose un **FTDI FT232H** (USB-B). Voir `docs/toolchain.md` §4 pour la procédure
-complète (OpenOCD, driver Quartus maison, `ftdi_sio` à décharger, sauvegarde EEPROM).
+La carte expose un **FTDI FT232H** (`0403:6014`, USB-B). La chaîne est validée :
 
-```bash
-openocd -f interface/ftdi/um232h.cfg \
-        -c "adapter speed 2000; transport select jtag; \
-            jtag newtap auto0 tap -irlen 10 -expected-id 0x029070dd; init; exit;"
 ```
+$ bash tools/jtag_scan.sh
+Info : JTAG tap: auto0.tap tap/device found: 0x029070dd (mfg: 0x06e (Altera), part: 0x2907)
+```
+
+- **Sans root** : OpenOCD 0.12 détache lui-même `ftdi_sio` — pas de `modprobe -r`.
+- Programmation : `quartus_cpf -c design.sof design.svf` puis
+  `bash tools/jtag_program_svf.sh design.svf` (écrit en SRAM, le bitstream d'usine reste
+  intact dans la flash).
+- Détails et pièges : `docs/toolchain.md` §4.
 
 ### Notes spécifiques Storey Peak
 
@@ -74,13 +78,13 @@ openocd -f interface/ftdi/um232h.cfg \
 Étape 0 — Hôte (fait le 2026-09-25)
   ✅ Carte détectée : a1:00.0, Gen3 x8, NUMA 1, firmware d'usine
   ✅ Quartus 21.1 Standard rendu exécutable (libs de compat)
-  ⬜ Licence Quartus à obtenir pour le NIC de cette machine
-  ⬜ Câble USB/JTAG : port 13 bloqué en état `default` → tester câble + port
+  ✅ JTAG : IDCODE 0x029070dd (OpenOCD + FT232H, sans root)
+  ⬜ Licence Quartus à obtenir pour le NIC de cette machine ← seul blocage
 
-Étape 1 — JTAG
-  jtagconfig / OpenOCD → identifie 5SGSMD5
-  Sauvegarde du firmware d'usine (EEPROM)
-  "Hello LED" via le ref design
+Étape 1 — Premier design sur la carte
+  Sauvegarde de la flash de configuration d'usine (SFL ou programmateur EEPROM)
+  Compiler le ref design → programmer en SVF (SRAM, réversible)
+  "Hello LED"
 
 Étape 2 — Chaîne complète sur 1 carte
   Compiler otma_bringup (device 5SGSMD5K1F40C1) → programmer

@@ -95,28 +95,38 @@ Références : [procédure FIXED (Macnica)](https://www.macnica.co.jp/en/busines
 > ⚠️ Si la licence Standard gratuite ne couvre pas Stratix V, le message d'erreur à la
 > première compilation nommera la *feature* manquante : le noter dans ce document.
 
-## 4. Chaîne JTAG (FT232H embarqué)
+## 4. Chaîne JTAG (FT232H embarqué) — ✅ validée le 2026-09-25
 
-Pas de USB-Blaster : la carte expose un **FTDI FT232H** (USB-B). Points de vigilance :
+Pas de USB-Blaster : la carte expose un **FTDI FT232H** (USB-B, `0403:6014`).
 
-- **`ftdi_sio` s'accapare le FT232H** (`/dev/ttyUSB0`). Pour le JTAG :
-  `sudo modprobe -r ftdi_sio` (ou règle udev qui l'ignore), puis rebrancher.
-- **OpenOCD autonome** (pas celui livré avec Quartus) :
-
-```bash
-openocd -f interface/ftdi/um232h.cfg \
-        -c "adapter speed 2000; transport select jtag; \
-            jtag newtap auto0 tap -irlen 10 -expected-id 0x029070dd; init; exit;"
+```
+$ bash tools/jtag_scan.sh
+Info : JTAG tap: auto0.tap tap/device found: 0x029070dd (mfg: 0x06e (Altera), part: 0x2907, ver: 0x0)
+   TapName             Enabled  IdCode     Expected   IrLen IrCap IrMask
+-- ------------------- -------- ---------- ---------- ----- ----- ------
+ 0 auto0.tap              Y     0x029070dd 0x029070dd    10 0x01  0x03
 ```
 
-- **Quartus Programmer** : compiler le driver
-  [jtag-quartus-ft232h](https://github.com/j-marjanovic/jtag-quartus-ft232h) et le copier
-  dans `quartus/bin64/` ; arrêter *et désactiver* le serveur JTAG de Quartus, tuer les
-  `jtagserver` résiduels.
-- **Sauvegarder le firmware d'usine (EEPROM) avant toute programmation** (dump `.jic` +
-  lecture directe au programmateur EEPROM).
-- L'utilisateur n'est pas dans le groupe `plugdev` → prévoir une règle udev pour l'accès
-  FTDI en tant qu'utilisateur.
+Points confirmés par la mesure :
+
+- **Aucun root nécessaire.** OpenOCD (0.12.0, `zypper install openocd`) détache lui-même
+  `ftdi_sio` via libusb — inutile de faire `modprobe -r ftdi_sio`. Le FT232H reste
+  accessible en UART (`/dev/ttyUSB0`) pour le port série du Nios.
+- **`jtagconfig` de Quartus ne voit rien** sans le driver maison : OpenOCD est le chemin
+  recommandé.
+- **Programmation sans driver Quartus** : générer un SVF
+  (`quartus_cpf -c design.sof design.svf`) puis `bash tools/jtag_program_svf.sh design.svf`.
+  Écrit dans la **SRAM de configuration (volatile)** → le bitstream d'usine reste intact
+  dans la flash : c'est le mode sans risque pour les premiers tests.
+- **`jtagd` de Quartus** (si vraiment nécessaire) : compiler
+  [jtag-quartus-ft232h](https://github.com/j-marjanovic/jtag-quartus-ft232h), le copier dans
+  `quartus/bin64/`, arrêter *et désactiver* le serveur JTAG, tuer les `jtagserver` résiduels.
+- ⚠️ **Piège câble** : un câble USB sans lignes de données produit
+  `device descriptor read/64, error -71` et laisse le port bloqué en état `default` — le
+  périphérique devient **invisible dans `lsusb`** (le noyau ne réessaie jamais). Toujours
+  tester le câble avant de suspecter la carte.
+- ⚠️ **Sauvegarder la flash de configuration d'usine** avant toute programmation *de la
+  flash* (nécessite un design SFL ou un programmateur EEPROM externe, cf. `docs/journal-bringup.md`).
 
 ## 5. Simulation (inchangée, indépendante)
 
