@@ -83,9 +83,24 @@ hr "LICENCE QUARTUS"
 if [ -n "${LM_LICENSE_FILE:-}" ]; then echo "LM_LICENSE_FILE=$LM_LICENSE_FILE"
 elif [ -f "$HOME/.altera.quartus/license.dat" ]; then echo "présente mais non exportée (~/.altera.quartus/license.dat)"
 else echo "AUCUNE licence → 'Error (292025): License file is not specified.'"; fi
+[ -f "$HOME/Data13TB/stephane/Downloads/LR-"*"_License.dat" ] 2>/dev/null && \
+    echo "⚠ un fichier LR-*_License.dat existe dans Downloads/ : vérifier son HOSTID contre 'lmutil lmhostid'"
+
+hr "INSTALLEUR QUARTUS (réinstallation éventuelle)"
+INST=$(ls -1 "$HOME"/Data13TB/stephane/Downloads/Quartus-*-linux-complete.tar "$HOME"/Downloads/Quartus-*-linux-complete.tar 2>/dev/null | head -1)
+if [ -n "$INST" ]; then
+    echo "OK  $INST ($(du -h "$INST" 2>/dev/null | cut -f1))"
+    echo "    → contient components/stratixv-*.qdz — cf. docs/toolchain.md §7"
+else
+    echo "aucune archive Quartus-*-linux-complete.tar dans Downloads/"
+fi
 
 hr "SIMULATION"
 for b in "$HOME/altera_pro/26.1/questa_fse/bin/vsim"; do
     [ -x "$b" ] && echo "OK  $b" || echo "--  $b"
 done
-has cocotb-config && echo "cocotb $(cocotb-config --version 2>/dev/null)" || echo "cocotb absent"
+# cocotb peut être installé hors PATH (~/.local, venv, pip --break-system-packages)
+CV=$(python3 -c "import cocotb; print(cocotb.__version__)" 2>/dev/null)
+if [ -n "$CV" ]; then echo "OK  cocotb $CV"
+elif has cocotb-config; then echo "OK  cocotb $(cocotb-config --version 2>/dev/null)"
+else echo "--  cocotb non importable par python3"; fi

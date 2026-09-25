@@ -8,8 +8,12 @@
 # Pour le graphe complet v35 : N_NODES=1753, N_EDGES~10000 (signés)
 # Pour le sous-graphe §334   : N_NODES=107,  N_EDGES=133 (simulé §371)
 
+# Device : 5SGSMD5K1F40C1 = part commercial du design de référence (validé sur cette carte).
+#   ⚠️ 5SGSKF40I3LNAC (pièce custom) est ABSENT de la base Quartus → ne pas l'utiliser.
+#   Alternative fidèle au silicium : 5SGSMD5K2F40I3L. Voir docs/toolchain.md §7.
+
 set_global_assignment -name FAMILY "Stratix V"
-set_global_assignment -name DEVICE 5SGSKF40I3LNAC
+set_global_assignment -name DEVICE 5SGSMD5K1F40C1
 set_global_assignment -name TOP_LEVEL_ENTITY v14_graph_dijkstra
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
 

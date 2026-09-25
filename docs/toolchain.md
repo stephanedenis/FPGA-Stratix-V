@@ -152,3 +152,64 @@ source tools/quartus_env.sh
 cp qsf/nipada_k1.qsf.template nipada_k1.qsf
 quartus_sh --flow compile nipada_k1
 ```
+
+## 7. Intégrité de l'installation — vérifié le 2026-09-25
+
+La question s'est posée après un **changement de disques** postérieur à l'installation.
+Vérification faite, l'installation est **saine et complète** — inutile de réinstaller.
+
+| Contrôle | Résultat |
+|----------|----------|
+| Journal d'installation | `~/intelFPGA/21.1/logs/quartus-21.1.1.850-linux-install.log` : 15/06/2026, *unattended*, **exit code 0** |
+| Binaires | `quartus_map`, `quartus_fit`, `quartus_asm`, `quartus_sta`, `quartus_cpf`, `quartus_pgm`, `quartus_sh`, `quartus_cdb`, `jtagconfig` → **tous démarrent** |
+| Bibliothèques | **0 manquante** sur les 8 binaires du flux (après `tools/setup_compat_libs.sh`) |
+| Famille Stratix V | `common/devinfo/stratixv/` : **2 088 fichiers, 3,1 Go** |
+| Parts disponibles | **1 344 parts Stratix V**, dont **42 en 5SGSMD5** et **21 en boîtier F40** |
+| Nios II EDS | présent (`nios2eds/` : `eclipse-nios2`, `elf2dat`, `nios2_command_shell.sh`…) |
+| Taille installée | 13 Go (sur `/home`, 586 Go libres) |
+
+> ℹ️ `devdata/` est vide : c'est **normal** pour Quartus Prime *Standard* (ce dossier sert
+> au flux *Pro*). Les données de programmation sont dans `common/devinfo/programmer/`.
+
+### Variantes F40 disponibles pour le D5 (21 au total)
+
+```
+5SGSMD5K1F40C1   ← device du design de référence communautaire (validé en pratique)
+5SGSMD5K2F40C1   5SGSMD5K1F40C2   5SGSMD5K1F40C2L  5SGSMD5K1F40I2
+5SGSMD5K2F40C2   5SGSMD5K2F40C2L  5SGSMD5K2F40I2   5SGSMD5K2F40I2L
+5SGSMD5K3F40C2   5SGSMD5K3F40C2L  5SGSMD5K2F40C3   5SGSMD5K2F40I3
+5SGSMD5K2F40I3L  ← le plus proche de la pièce réelle (industrielle, I3, L)
+5SGSMD5K3F40C3   5SGSMD5K3F40I3   5SGSMD5K3F40I3YY 5SGSMD5K3F40I3L
+5SGSMD5K3F40C4   5SGSMD5K3F40I4   5SGSMD5K3F40M4
+```
+
+**Quel device choisir ?**
+
+- `5SGSMD5K1F40C1` — celui du ref design : prouvé sur cette carte (DMA 6,5 Go/s mesuré).
+- `5SGSMD5K2F40I3L` — **le plus fidèle au silicium réel** (`5SGSKF40I3LNAC` : industriel,
+  suffixe `I3L`). À préférer pour un timing *réaliste* : compiler pour un grade commercial
+  plus rapide que la puce donne une analyse de timing optimiste.
+- ⚠️ La pièce custom **`5SGSKF40I3LNAC` n'est pas dans la base** : la mettre dans un `.qsf`
+  fait échouer la compilation. Toujours utiliser un part commercial ci-dessus.
+
+### Si une réinstallation devenait nécessaire
+
+Tout est dans le home, rien à retélécharger (25 Go) :
+
+```bash
+cd /home/stephane/Data13TB/stephane/Downloads
+tar -xf Quartus-21.1.1.850-linux-complete.tar     # components/*.qdz + *.run
+cd components
+./QuartusSetup-21.1.1.850-linux.run --mode unattended \
+    --installdir /home/stephane/intelFPGA/21.1     # l'installeur propose les .qdz
+./QuartusProgrammerSetup-21.1.1.850-linux.run --mode unattended --installdir <idem>
+```
+
+Composants présents dans l'archive : `stratixv`, `stratixiv`, `arriav`, `arriavgz`,
+`arria`, `arria10_part1..3`, `cyclone`, `cyclonev`, `cyclone10lp`, `max`, `max10`,
+`QuartusProgrammerSetup`, `QuartusHelpSetup`, `FlexlmSetup`, `QuestaSetup`.
+
+> ⚠️ `QuestaSetup-21.1.1.850-linux.run` **n'est pas installé** — la simulation utilise
+> Questa FSE 2025.3 fourni avec l'installation Pro 26.1 (`~/altera_pro/26.1/questa_fse`).
+> Seule la famille **Stratix V** est installée pour Quartus (les autres `.qdz` sont
+> disponibles dans l'archive si un jour nécessaire).

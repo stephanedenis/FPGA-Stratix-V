@@ -49,12 +49,16 @@ tools/
 
 | Outil | Version | Notes |
 |-------|---------|-------|
-| **Quartus Prime Standard** | **21.1.1** | `~/intelFPGA/21.1/quartus/bin/` — **seule édition supportant Stratix V** |
+| **Quartus Prime Standard** | **21.1.1** | `~/intelFPGA/21.1/quartus/bin/` — **seule édition supportant Stratix V**. Installation vérifiée complète : `docs/toolchain.md` §7 |
 | Bibliothèques de compat | — | `bash tools/setup_compat_libs.sh` (obligatoire sur Tumbleweed) |
 | Licence Quartus | — | fichier `.dat` lié au NIC de la machine → `docs/toolchain.md` §3 |
 | Questa FSE | 2025.3 | `~/altera_pro/26.1/questa_fse/bin/` |
-| cocotb | 2.0.1 | `pip install cocotb` |
-| Python | 3.13 | Testbenches + oracle |
+| cocotb | 2.0.1 | `pip install --user --break-system-packages cocotb==2.0.1 pytest` (PEP 668 ; va dans `~/.local`, déjà dans le PATH) |
+| Python | 3.13.15 | Testbenches + oracle (`numpy` 2.5.3, `scipy` 1.18.1 présents) |
+
+> 🔎 **État vérifié le 2026-09-25** : `bash tools/host_check.sh` — Quartus 21.1 complet
+> (famille `stratixv`, 1 344 parts dont 42 en D5), JTAG OK, cocotb réinstallé.
+> Seul manque : **la licence Quartus**.
 
 > ⚠️ **Quartus Prime *Pro* 26.1 ne compile pas pour Stratix V** (ni l'édition *Lite* 23.1
 > installée sous `intelFPGA_std/`). Utiliser **Standard 21.1** :
