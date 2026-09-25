@@ -101,7 +101,7 @@ NIPADA_SIM_DIR=~/GitHub/Panini-Research/nipada/fpga/sim make sim2  # Kernel 2
 
 ---
 
-## Résultats §371 (2026-05-28)
+## Résultats §371 (2026-05-28) — simulation
 
 | Kernel | RTL | Résultat simulation |
 |--------|-----|---------------------|
@@ -110,14 +110,44 @@ NIPADA_SIM_DIR=~/GitHub/Panini-Research/nipada/fpga/sim make sim2  # Kernel 2
 
 ---
 
-## Prochaine étape — §372 (synthèse + bringup)
+## Résultats §372 (2026-09-25) — première synthèse Stratix V
 
-1. **Licence Quartus** : obtenir un fichier `.dat` pour le NIC `64006a551b97` →
-   `cp <licence>.dat ~/.altera.quartus/license.dat` (voir `docs/toolchain.md` §3).
-   *Seul point bloquant restant.*
-2. JTAG : ✅ fait (`bash tools/jtag_scan.sh` → `0x029070dd`).
-3. Synthèse : `cp qsf/nipada_k1.qsf.template nipada_k1.qsf && quartus_sh --flow compile nipada_k1`
-4. Rapports fmax / ALM / DSP / M20K.
-5. Récupérer le design de référence : `bash tools/fetch_reference_design.sh`
-   (DDR3 UniPHY ~9,7 Go/s, DMA ~6,5 Go/s) — c'est le socle du bringup.
-6. Kernel 2 graphe complet v35 (N_NODES=1753, N_EDGES≈10000).
+Compilation complète `quartus_sh --flow compile nipada_k1` : **0 erreur**, 4 min 49 s,
+**bitstream `nipada_k1.sof` produit**.
+
+| Mesure | Kernel 1 |
+|--------|----------|
+| Device | `5SGSMD5K1F40C1` |
+| ALM | **251 / 172 600** (< 1 %) |
+| Registres | 131 |
+| DSP | **13 / 1 590** |
+| M20K | 0 / 2 014 |
+| Setup slack | **−2,762 ns** → fmax ≈ **129 MHz** (cible 200 MHz) |
+| Hold slack | +0,147 ns ✅ |
+
+➡️ **Le chemin critique ne tient pas 200 MHz** : premier vrai résultat de timing, et
+prochain chantier RTL. Détails : [`docs/journal-bringup.md`](docs/journal-bringup.md) §7.
+
+---
+
+## Prochaine étape
+
+1. ~~Licence Quartus~~ ✅ — évaluation pour le NIC `64006A551B60`, valide → 2026-12-24.
+2. ~~JTAG~~ ✅ — `bash tools/jtag_scan.sh` → `0x029070dd`.
+3. ~~Synthèse K1~~ ✅ — `.sof` produit. **Reste : tenir 200 MHz** (slack −2,762 ns).
+4. **Licence Questa** : générer la ligne `SW-QUESTA` au SSLC (la feature `intelqsimstarter`
+   manque), puis `bash tools/install_license.sh <fichier>` et `make sim` / `make sim2`.
+5. **Programmer la carte** : `quartus_cpf -c nipada_k1.sof nipada_k1.svf` puis
+   `bash tools/jtag_program_svf.sh nipada_k1.svf` (écrit en SRAM — réversible).
+6. **Design de référence** : `bash tools/fetch_reference_design.sh` (DDR3 ~9,7 Go/s,
+   DMA ~6,5 Go/s) — socle du bringup PCIe.
+7. Kernel 2 graphe complet v35 (N_NODES=1753, N_EDGES≈10000).
+
+### Commandes de compilation (vérifiées)
+
+```bash
+source tools/quartus_env.sh
+cd qsf
+cp nipada_k1.qsf.template nipada_k1.qsf     # le .qpf est versionné
+quartus_sh --flow compile nipada_k1
+```

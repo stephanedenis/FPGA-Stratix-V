@@ -158,3 +158,49 @@ Info : JTAG tap: auto0.tap tap/device found: 0x029070dd (mfg: 0x06e (Altera), pa
 
 Repère : à 2 bits/poids, la DDR3 ne peut nourrir que **~193 voies de MAC à 200 MHz**.
 Le calcul n'est pas le facteur limitant de cette carte : **c'est la mémoire**.
+
+## 7. ✅ Licence Quartus obtenue et première synthèse Stratix V (2026-09-25)
+
+**Licence** : `LR-193822_License.dat`, émise le 25/09/2026 pour la fiche SSLC `Hauru2`
+(NIC `64006A551B60`) — *Quartus Prime Software 90-Day Evaluation (Standard and Pro
+Editions)*, valide jusqu'au **2026-12-24**. Installée par `tools/install_license.sh`
+dans `~/.altera.quartus/license.dat`. L'ancienne (`LR-171690`, NIC `b8ca3a840e66`,
+expirée le 12/09) est à jeter.
+
+> ⚠️ La licence d'évaluation **ne contient pas** la feature `intelqsimstarter` : la
+> simulation réclame en plus la ligne SSLC **`SW-QUESTA`** (Questa* - FPGA Starter
+> Edition). L'ancien `questa_lic.dat` (mauvais NIC) a été mis de côté sous
+> `questa_lic.dat.old-b8ca3a840e66`.
+
+**Première compilation complète** (`quartus_sh --flow compile nipada_k1`, 4 min 49 s,
+**0 erreur**) :
+
+| Mesure | Résultat |
+|--------|----------|
+| Device | `5SGSMD5K1F40C1` (Stratix V) |
+| ALM | 251 / 172 600 (< 1 %) |
+| Registres | 131 |
+| DSP | 13 / **1 590** |
+| M20K | 0 / **2 014** |
+| Pins | 548 / 864 (63 %) |
+| Bitstream | **`nipada_k1.sof` produit (25 Mo)** |
+| Setup slack | **−2,762 ns** sur `clk` (cible 200 MHz) → fmax ≈ **129 MHz** |
+| Hold slack | +0,147 ns ✅ |
+
+Enseignements :
+
+1. Les compteurs du device annoncés par TheRetroWeb étaient approximatifs : Quartus
+   annonce **2 014 M20K** et **1 590 DSP** pour ce part.
+2. Les 2 205 avertissements venaient des délais d'E/S `-min` non déclarés (un
+   `Warning (332070)` par port et par front). Corrigé dans les deux `.sdc`.
+3. **Le chemin critique ne tient pas 200 MHz** : il faut soit retravailler le pipeline
+   du Kernel 1, soit acter ~129 MHz. C'est le premier vrai résultat de timing du projet.
+4. `Critical Warning (169085)` sur les 548 pins sans affectation : **normal**, ces kernels
+   n'ont pas encore de brochage (ils ne sont pas câblés au matériel).
+
+### Pièges de flow rencontrés
+
+- `quartus_sh --flow compile <projet>` exige un **`.qpf`** : sans lui, la commande échoue.
+  Les deux `.qpf` sont désormais versionnés (`qsf/nipada_k1.qpf`, `nipada_k2.qpf`).
+- Le `.qsf` de travail doit se trouver dans `qsf/` (le template référence `../rtl/…`).
+- `tb/qrun.log` est un artefact de run : désuivi et ajouté au `.gitignore`.

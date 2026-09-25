@@ -75,24 +75,27 @@ Info : JTAG tap: auto0.tap tap/device found: 0x029070dd (mfg: 0x06e (Altera), pa
 ### Plan de bringup physique
 
 ```
-Étape 0 — Hôte (fait le 2026-09-25)
+Étape 0 — Hôte (✅ 2026-09-25)
   ✅ Carte détectée : a1:00.0, Gen3 x8, NUMA 1, firmware d'usine
   ✅ Quartus 21.1 Standard rendu exécutable (libs de compat)
   ✅ JTAG : IDCODE 0x029070dd (OpenOCD + FT232H, sans root)
-  ⬜ Licence Quartus à obtenir pour le NIC de cette machine ← seul blocage
+  ✅ Licence d'évaluation Quartus obtenue (NIC 64006A551B60, valide → 2026-12-24)
+  ⬜ Licence SW-QUESTA (Questa Starter) pour la simulation
 
-Étape 1 — Premier design sur la carte
-  Sauvegarde de la flash de configuration d'usine (SFL ou programmateur EEPROM)
-  Compiler le ref design → programmer en SVF (SRAM, réversible)
-  "Hello LED"
+Étape 1 — Premier design sur la carte (en cours)
+  ✅ Compilation complète nipada_k1 : 0 erreur, 251 ALM, 13 DSP, .sof produit
+  ⚠ Timing : setup slack −2,762 ns → fmax ≈ 129 MHz au lieu de 200 MHz (à retravailler)
+  ⬜ Programmation en SVF (SRAM, réversible) + "Hello LED"
+  ⬜ Sauvegarde de la flash de configuration d'usine (SFL ou programmateur EEPROM)
+     — non bloquant tant qu'on reste en SRAM
 
 Étape 2 — Chaîne complète sur 1 carte
-  Compiler otma_bringup (device 5SGSMD5K1F40C1) → programmer
+  Récupérer le ref design (tools/fetch_reference_design.sh)
   DDR3 UniPHY : attendu ~9,7 Go/s
   DMA : attendu ~6,5 Go/s (pp_sp-linux-driver)
 
 Étape 3 — Kernels NIPADA
-  Kernel 1 : batch V14 L2 distance
+  Kernel 1 : batch V14 L2 distance (timing à corriger : 129 → 200 MHz)
   Kernel 2 : Bellman-Ford graphe complet v35 (1753 nœuds, ~20 000 arêtes)
 
 Étape 4 — 2ᵉ carte (Slot2_CPU2)

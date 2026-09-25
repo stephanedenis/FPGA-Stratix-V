@@ -22,3 +22,6 @@ greybox_tmp/
 *.jic
 *.rbf
 *.sopcinfo
+qwave.db
+design.bin
+qrun.log
