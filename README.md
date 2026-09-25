@@ -2,7 +2,7 @@
 
 Kernels RTL NIPADA pour la carte **Microsoft Storey Peak** (Stratix V GS `5SGSKF40I3LNAC`).
 
-Ce repo est la couche hardware du projet [Panini-Research](https://github.com/stephanedenis/Panini-Research). Il contient uniquement le code RTL, les testbenches et les fichiers de projet Quartus. Les scripts qui génèrent les données de test (dépendants du corpus NIPADA) restent dans Panini-Research.
+Ce repo est la couche hardware du projet [Panini-Research](https://github.com/stephanedenis/Panini-Research). Il contient le code RTL, les testbenches, les fichiers de projet Quartus, et depuis le 2026-09-25 la **base de connaissances et l'outillage de la carte**.
 
 ---
 
@@ -25,7 +25,20 @@ qsf/
   nipada_k2.sdc             Contraintes timing 200 MHz
 
 device/
-  5SGSKF40I3LNAC.md         Specs carte, setup JTAG, plan bringup
+  5SGSKF40I3LNAC.md         Fiche device corrigée + plan de bringup
+
+docs/
+  carte-storey-peak.md      Référence matérielle vérifiée (specs, horloges, PCIe, JTAG)
+  toolchain.md              Quartus : éditions, libs de compat, licence, JTAG
+  multicartes.md            Mise à l'échelle : 1→2→4 cartes, ring 40G, NUMA
+  bellman_ford_rtl.md       Architecture RTL du Kernel 2
+  journal-bringup.md        Journal daté des constats matériels (2026-09-25)
+
+tools/
+  host_check.sh             Diagnostic hôte + carte (PCIe, slots, NVLink, USB, outils)
+  quartus_env.sh            Environnement Quartus 21.1 (à sourcer)
+  setup_compat_libs.sh      Rend Quartus exécutable sur Tumbleweed (sans sudo)
+  fetch_reference_design.sh Récupère les designs communautaires dans references/
 ```
 
 ---
@@ -34,10 +47,33 @@ device/
 
 | Outil | Version | Notes |
 |-------|---------|-------|
-| Quartus Prime Pro | 26.1 | `~/altera_pro/26.1/quartus/bin/` |
+| **Quartus Prime Standard** | **21.1.1** | `~/intelFPGA/21.1/quartus/bin/` — **seule édition supportant Stratix V** |
+| Bibliothèques de compat | — | `bash tools/setup_compat_libs.sh` (obligatoire sur Tumbleweed) |
+| Licence Quartus | — | fichier `.dat` lié au NIC de la machine → `docs/toolchain.md` §3 |
 | Questa FSE | 2025.3 | `~/altera_pro/26.1/questa_fse/bin/` |
 | cocotb | 2.0.1 | `pip install cocotb` |
 | Python | 3.13 | Testbenches + oracle |
+
+> ⚠️ **Quartus Prime *Pro* 26.1 ne compile pas pour Stratix V** (ni l'édition *Lite* 23.1
+> installée sous `intelFPGA_std/`). Utiliser **Standard 21.1** :
+> ```bash
+> source tools/quartus_env.sh
+> quartus_sh --version     # → 21.1.1 Build 850 Standard Edition
+> ```
+
+---
+
+## Carte — état au 2026-09-25
+
+| Élément | Constat |
+|---------|---------|
+| Carte installée | `a1:00.0` Microsoft `1414:b101`, firmware d'usine, **Gen3 ×8**, NUMA 1 |
+| 2ᵉ carte | **Slot2_CPU2 (×16 Gen3) est libre** → ajout local possible |
+| NVLink | 2× Quadro RTX 5000, **25,78 Go/s** par lien |
+| Quartus | démarre ✅ — **attend une licence** pour le NIC de cette machine |
+| JTAG USB | périphérique vu mais **non énuméré** (port 13 en état `default`) |
+
+Diagnostic complet : `bash tools/host_check.sh` — détails : `docs/journal-bringup.md`.
 
 ---
 
@@ -68,9 +104,13 @@ NIPADA_SIM_DIR=~/GitHub/Panini-Research/nipada/fpga/sim make sim2  # Kernel 2
 
 ---
 
-## Prochaine étape — §372 (après réception carte)
+## Prochaine étape — §372 (synthèse + bringup)
 
-1. Synthèse Quartus : `cp qsf/nipada_k1.qsf.template nipada_k1.qsf && quartus_sh --flow compile nipada_k1`
-2. Rapports fmax / LUT / DSP / BRAM
-3. Bringup JTAG → voir [device/5SGSKF40I3LNAC.md](device/5SGSKF40I3LNAC.md)
-4. Kernel 2 graphe complet v35 (N_NODES=1753, N_EDGES≈10000)
+1. **Licence Quartus** : obtenir un fichier `.dat` pour le NIC `64006a551b97` →
+   `cp <licence>.dat ~/.altera.quartus/license.dat` (voir `docs/toolchain.md` §3).
+2. **Câble USB/JTAG** : changer de câble et de port, puis `bash tools/host_check.sh`.
+3. Synthèse : `cp qsf/nipada_k1.qsf.template nipada_k1.qsf && quartus_sh --flow compile nipada_k1`
+4. Rapports fmax / ALM / DSP / M20K.
+5. Récupérer le design de référence : `bash tools/fetch_reference_design.sh`
+   (DDR3 UniPHY ~9,7 Go/s, DMA ~6,5 Go/s) — c'est le socle du bringup.
+6. Kernel 2 graphe complet v35 (N_NODES=1753, N_EDGES≈10000).

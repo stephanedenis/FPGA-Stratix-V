@@ -14,3 +14,11 @@ incremental_db/
 *.qws
 nipada_k1.qsf
 nipada_k2.qsf
+references/
+greybox_tmp/
+*.qdb
+*.sof
+*.pof
+*.jic
+*.rbf
+*.sopcinfo
