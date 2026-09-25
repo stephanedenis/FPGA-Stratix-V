@@ -172,19 +172,19 @@ expirée le 12/09) est à jeter.
 > Edition). L'ancien `questa_lic.dat` (mauvais NIC) a été mis de côté sous
 > `questa_lic.dat.old-b8ca3a840e66`.
 
-**Première compilation complète** (`quartus_sh --flow compile nipada_k1`, 4 min 49 s,
-**0 erreur**) :
+**Première compilation complète** (`quartus_sh --flow compile nipada_k1`, ~5 min, **0 erreur**) :
 
 | Mesure | Résultat |
 |--------|----------|
 | Device | `5SGSMD5K1F40C1` (Stratix V) |
-| ALM | 251 / 172 600 (< 1 %) |
+| ALM | 238 / 172 600 (< 1 %) |
 | Registres | 131 |
 | DSP | 13 / **1 590** |
 | M20K | 0 / **2 014** |
 | Pins | 548 / 864 (63 %) |
 | Bitstream | **`nipada_k1.sof` produit (25 Mo)** |
-| Setup slack | **−2,762 ns** sur `clk` (cible 200 MHz) → fmax ≈ **129 MHz** |
+| Avertissements | **6** (2 205 avant correction des `.sdc`) |
+| Setup slack | **−3,056 ns** sur `clk` (cible 200 MHz) → fmax ≈ **124 MHz** |
 | Hold slack | +0,147 ns ✅ |
 
 Enseignements :
@@ -192,9 +192,11 @@ Enseignements :
 1. Les compteurs du device annoncés par TheRetroWeb étaient approximatifs : Quartus
    annonce **2 014 M20K** et **1 590 DSP** pour ce part.
 2. Les 2 205 avertissements venaient des délais d'E/S `-min` non déclarés (un
-   `Warning (332070)` par port et par front). Corrigé dans les deux `.sdc`.
+   `Warning (332070)` par port et par front) → **6** après correction des deux `.sdc`.
+   Piège : dans un SDC, `-min` et `-max` sont des **drapeaux** — une commande par borne,
+   sinon `Error (332000): More than 2 positional arguments specified`.
 3. **Le chemin critique ne tient pas 200 MHz** : il faut soit retravailler le pipeline
-   du Kernel 1, soit acter ~129 MHz. C'est le premier vrai résultat de timing du projet.
+   du Kernel 1, soit acter ~124 MHz. C'est le premier vrai résultat de timing du projet.
 4. `Critical Warning (169085)` sur les 548 pins sans affectation : **normal**, ces kernels
    n'ont pas encore de brochage (ils ne sont pas câblés au matériel).
 

@@ -112,17 +112,18 @@ NIPADA_SIM_DIR=~/GitHub/Panini-Research/nipada/fpga/sim make sim2  # Kernel 2
 
 ## Résultats §372 (2026-09-25) — première synthèse Stratix V
 
-Compilation complète `quartus_sh --flow compile nipada_k1` : **0 erreur**, 4 min 49 s,
+Compilation complète `quartus_sh --flow compile nipada_k1` : **0 erreur**, ~5 min,
 **bitstream `nipada_k1.sof` produit**.
 
 | Mesure | Kernel 1 |
 |--------|----------|
 | Device | `5SGSMD5K1F40C1` |
-| ALM | **251 / 172 600** (< 1 %) |
+| ALM | **238 / 172 600** (< 1 %) |
 | Registres | 131 |
 | DSP | **13 / 1 590** |
 | M20K | 0 / 2 014 |
-| Setup slack | **−2,762 ns** → fmax ≈ **129 MHz** (cible 200 MHz) |
+| Avertissements | **6** (contre 2 205 au premier run, avant correction des délais d'E/S) |
+| Setup slack | **−3,056 ns** → fmax ≈ **124 MHz** (cible 200 MHz) |
 | Hold slack | +0,147 ns ✅ |
 
 ➡️ **Le chemin critique ne tient pas 200 MHz** : premier vrai résultat de timing, et
@@ -134,7 +135,7 @@ prochain chantier RTL. Détails : [`docs/journal-bringup.md`](docs/journal-bring
 
 1. ~~Licence Quartus~~ ✅ — évaluation pour le NIC `64006A551B60`, valide → 2026-12-24.
 2. ~~JTAG~~ ✅ — `bash tools/jtag_scan.sh` → `0x029070dd`.
-3. ~~Synthèse K1~~ ✅ — `.sof` produit. **Reste : tenir 200 MHz** (slack −2,762 ns).
+3. ~~Synthèse K1~~ ✅ — `.sof` produit. **Reste : tenir 200 MHz** (slack −3,056 ns, fmax ≈ 124 MHz).
 4. **Licence Questa** : générer la ligne `SW-QUESTA` au SSLC (la feature `intelqsimstarter`
    manque), puis `bash tools/install_license.sh <fichier>` et `make sim` / `make sim2`.
 5. **Programmer la carte** : `quartus_cpf -c nipada_k1.sof nipada_k1.svf` puis
