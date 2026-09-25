@@ -133,9 +133,32 @@ Points confirmés par la mesure :
 La simulation ne dépend pas de Stratix V et reste valide :
 
 - **Questa FSE 2025.3** : `~/altera_pro/26.1/questa_fse/bin/`
-- **cocotb 2.0.1**, testbenches dans `tb/` (`make sim`, `make sim2`).
+- **cocotb 2.0.1** (`pip install --user --break-system-packages cocotb==2.0.1 pytest`),
+  testbenches dans `tb/` (`make sim`, `make sim2`).
 
-⚠️ `quartus_sh` de l'installation Pro 26.1 ne démarre pas non plus (même `libgthread`
+### ⚠️ Piège cocotb ↔ Questa 2025.3 (résolu dans `tb/Makefile`)
+
+cocotb **ne connaît pas** la variable `QUESTA_BIN` du projet. Il localise
+`vsim` / `qrun` / `vis` via **`MODELSIM_BIN_DIR`** ou, à défaut, le `PATH`.
+Sans l'un des deux :
+
+1. la détection de version part en vrille —
+   `bash: - : invalid option` / `test: allexportoff: integer expected` ;
+2. cocotb en déduit Questa ≥ 2025.2, choisit le flow QIS/Qrun, puis échoue :
+   `Makefile.questa-qisqrun:21: *** Unable to locate command >qrun<.  Stop.`
+
+Correctif appliqué :
+
+```make
+export MODELSIM_BIN_DIR := $(QUESTA_BIN)
+export PATH := $(QUESTA_BIN):$(PATH)
+```
+
+Note : avec Questa ≥ 2025.2, le flow par défaut est **QIS/Qrun** (`qrun`, `vis`) ;
+`SIM=questa-compat` force l'ancien flow `vsim`. Les deux binaires sont présents
+dans l'installation Altera.
+
+⚠️ `quartus_sh` de l'installation Pro 26.1 ne démarre pas (même `libgthread`
 manquant) : si des outils Pro sont nécessaires un jour, le même remède s'applique
 (ajouter `~/fpga-compat/usr/lib64` au `LD_LIBRARY_PATH`).
 

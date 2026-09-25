@@ -21,10 +21,16 @@ QUESTA_BIN       ?= $(HOME)/altera_pro/26.1/questa_fse/bin
 RTL_DIR          := $(abspath ../rtl)
 NIPADA_SIM_DIR   ?= $(abspath ../../Panini-Research/nipada/fpga/sim)
 
-# ── Variables exportées (Makefile.questa-qisqrun) ─────────────────────────────
+# ── Variables exportées (cocotb : flow Questa QIS/Qrun) ──────────────────────
+# IMPORTANT : cocotb ne connaît pas QUESTA_BIN. Il localise vsim/qrun/vis via
+# MODELSIM_BIN_DIR, sinon via le PATH. Sans l'un des deux, la détection de
+# version échoue (« test: allexportoff: integer expected ») puis :
+#   Makefile.questa-qisqrun:21: *** Unable to locate command >qrun<. Stop.
 export SIM
 export TOPLEVEL_LANG
 export QUESTA_BIN
+export MODELSIM_BIN_DIR := $(QUESTA_BIN)
+export PATH := $(QUESTA_BIN):$(PATH)
 
 # ── Kernel 1 ──────────────────────────────────────────────────────────────────
 export TOPLEVEL          = v14_l2_distance

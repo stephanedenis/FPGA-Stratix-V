@@ -27,6 +27,18 @@ for cand in "$HOME/.altera.quartus/license.dat" "$HOME/license.dat"; do
     fi
 done
 
+# Questa - Altera FPGA Edition : variable SALT_LICENSE_SERVER (liste séparée par ';').
+# C'est ce que faisait l'ancien .bashrc ; sans elle, vsim répond
+# « Invalid license environment ».
+for cand in "$HOME/.altera.quartus/questa_lic.dat"; do
+    if [ -f "$cand" ]; then
+        case "${SALT_LICENSE_SERVER:-}" in
+            *"$cand"*) ;;
+            *) export SALT_LICENSE_SERVER="${SALT_LICENSE_SERVER:+$SALT_LICENSE_SERVER;}$cand" ;;
+        esac
+    fi
+done
+
 # ---------------------------------------------------------------- diagnostics
 _ok=1
 if [ ! -e "$FPGA_COMPAT_DIR/lib64/libnsl.so.1" ] || [ ! -e "$FPGA_COMPAT_DIR/usr/lib64/libgthread-2.0.so.0" ]; then
@@ -43,6 +55,26 @@ if [ -z "${LM_LICENSE_FILE:-}" ]; then
     echo "     cp <licence>.dat ~/.altera.quartus/license.dat"
     _ok=0
 fi
+
+# Contrôle HOSTID : une licence liée à un autre NIC échoue avec « Invalid host »
+# (FLEXlm) — piège rencontré le 2026-09-25 (licences émises pour un autre poste).
+LMUTIL="$QUARTUS_ROOTDIR/linux64/lmutil"
+MACHINE_HIDS=$("$LMUTIL" lmhostid 2>/dev/null | grep -oE '"[^"]+"' | head -1 | tr -d '"')
+check_hostid() {
+    local f="$1" hid
+    [ -f "$f" ] || return 0
+    hid=$(grep -aoiE 'HOSTID=[0-9a-f]+' "$f" 2>/dev/null | head -1 | cut -d= -f2)
+    [ -n "$hid" ] || return 0
+    case "$MACHINE_HIDS" in
+        *"$hid"*) ;;
+        *) echo "⚠  $(basename "$f") : HOSTID=$hid absent de cette machine"
+           echo "     NIC de cette machine : $MACHINE_HIDS"
+           echo "     → re-héberger la licence (centre de licences Altera)"
+           _ok=0 ;;
+    esac
+}
+check_hostid "${LM_LICENSE_FILE%%;*}"
+check_hostid "$HOME/.altera.quartus/questa_lic.dat"
 
 if [ "$_ok" = 1 ]; then
     echo -n "Quartus : "

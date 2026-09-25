@@ -1,0 +1,21 @@
+Questa Altera Starter FPGA Edition-64 qrun 2025.3 Utility 2025.09 Sep 15 2025
+Start time: 12:42:06 on Sep 25,2026
+qrun -c -64 -outdir sim_build_k2 -makelib work /home/stephane/Data13TB/stephane/GitHub/FPGA-Stratix-V/rtl/v14_graph_dijkstra.sv -timescale 1ns/1ps -mfcu -end -access=rw+/. -onfinish exit -pli "/home/stephane/.local/lib/python3.13/site-packages/cocotb/libs/libcocotbvpi_modelsim.so" -sv -top work.v14_graph_dijkstra
+** Note: (qrun-220) '/home/stephane/Data13TB/stephane/altera_pro/26.1/questa_fse/linux_x86_64/../modelsim.ini' is used as the ini file.
+-- Skipping 'vlog -64 -sv -timescale 1ns/1ps -mfcu /home/stephane/Data13T...'
+-- Skipping vopt
+# ** Note: (vsim-220) '/home/stephane/Data13TB/stephane/altera_pro/26.1/questa_fse/linux_x86_64/../modelsim.ini' is used as the ini file.
+# vsim -c -64 -onfinish exit -pli "/home/stephane/.local/lib/python3.13/site-packages/cocotb/libs/libcocotbvpi_modelsim.so" -lib sim_build_k2/work -do "run -all; quit -f" -statslog sim_build_k2/stats_log qrun_opt -appendlog -l qrun.log 
+# Start time: 12:42:08 on Sep 25,2026
+# 
+# ** License Issue: License server does not support this feature (intelqsimstarter)
+# ** License Issue: Invalid host. (/home/stephane/.altera.quartus/questa_lic.dat)
+# ** Error: Failure to obtain a Verilog simulation license. Unable to checkout 'intelqsimstarter' license.
+# Error loading design
+# End time: 12:42:08 on Sep 25,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0
+End time: 12:42:09 on Sep 25,2026, Elapsed time: 0:00:03
+*** Summary *********************************************
+    qrun: Errors:   0, Warnings:   0
+    vsim: Errors:   0, Warnings:   0
+  Totals: Errors:   0, Warnings:   0
