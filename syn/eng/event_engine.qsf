@@ -1,0 +1,31 @@
+set_global_assignment -name FAMILY "Stratix V"
+set_global_assignment -name DEVICE 5SGSMD5K1F40C1
+set_global_assignment -name TOP_LEVEL_ENTITY event_engine
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/event_engine.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/event_pe.sv
+set_global_assignment -name SDC_FILE ../event_pe.sdc
+set_parameter -name N_PE 32
+set_parameter -name USE_DSP 0
+set_parameter -name SYNTH 1
+set_global_assignment -name OPTIMIZATION_MODE "HIGH PERFORMANCE EFFORT"
+set_global_assignment -name NUM_PARALLEL_PROCESSORS 16
+
+set_global_assignment -name LAST_QUARTUS_VERSION "21.1.1 Standard Edition"
+# Les entrées de flux ne doivent pas consommer de broches : on ne mesure que la
+# logique. Sur la carte, ces entrées viendront du lecteur DDR3 (IP DMA), pas de
+# broches utilisateur.
+set_instance_assignment -name VIRTUAL_PIN ON -to s_data_flat[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to s_valid[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to x_flat[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to x_load[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to clear
+set_instance_assignment -name VIRTUAL_PIN ON -to red_en
+set_instance_assignment -name VIRTUAL_PIN ON -to red_addr[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to rst_n
+set_instance_assignment -name VIRTUAL_PIN ON -to clk
+set_instance_assignment -name VIRTUAL_PIN ON -to s_ready[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to busy
+set_instance_assignment -name VIRTUAL_PIN ON -to red_sum[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to n_events_flat[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to n_escapes_flat[*]
