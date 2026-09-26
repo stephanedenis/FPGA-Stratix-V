@@ -118,6 +118,7 @@ le flux d'événements ne suit pas.
 |---|---|
 | 27 PE à 177 MHz | **4,8 G événements/s** (limité par la DDR3) |
 | 32 PE (mesuré en synthèse) | 5,7 G événements/s si le flux suivait |
+| RTL vérifié | PE unitaire **et** arbre de réduction ✅ |
 | CPU mesuré (20 cœurs, 16 threads) | **3,9 G événements/s** |
 
 ## 5. Ce que ça dit, et ce que ça ne dit pas
@@ -137,8 +138,10 @@ le flux d'événements ne suit pas.
    l'échelle par cartes** (QSFP+), pas dans la puce seule.
 2. Le chemin de données mémoire (lecteur DDR3 → flux d'événements) **n'est pas
    écrit** : c'est lui qui décidera du débit réel, pas le PE.
-3. La réduction multi-PE n'est pas encore simulée (elle l'est au niveau logique,
-   pas au niveau fonctionnel).
+3. ~~La réduction multi-PE n'est pas encore simulée~~ → **vérifiée** :
+   `tb/tb_event_engine.sv` pilote deux PE avec le même flux (la réduction doit
+   valoir 2× l'accumulation attendue) puis un seul (1×), sur les 8 premières
+   adresses. ✅
 
 ## 6. Reproductible
 
@@ -147,6 +150,8 @@ le flux d'événements ne suit pas.
 export PATH=$HOME/iverilog/bin:$PATH
 python3 tools/gen_events.py <modele.gguf> blk.0.ffn_gate.weight --sources 64 --out sim/
 iverilog -g2012 -o /tmp/sim_pe rtl/event_pe.sv tb/tb_event_pe.sv && vvp /tmp/sim_pe
+iverilog -g2012 -o /tmp/sim_eng rtl/event_engine.sv rtl/event_pe.sv tb/tb_event_engine.sv \
+    && vvp /tmp/sim_eng        # banc multi-PE + arbre de réduction
 
 # synthèse
 source tools/quartus_env.sh
