@@ -18,3 +18,18 @@ sim: data
 
 clean:
 	rm -f events.hex expect.hex counts.hex xvals.hex meta.txt
+
+# --- chaîne complète : image DDR3 → lecteur → PE ---
+FULL := $(HOME)/iverilog/bin/iverilog
+VV   := $(HOME)/iverilog/bin/vvp
+
+.PHONY: image full
+
+image:
+	LD_PRELOAD=/usr/lib64/libopenblas.so.0 python3 ../tools/pack_lists.py \
+	    $(GGUF) blk.0.ffn_gate.weight --sources $(SOURCES) --out .
+
+full: image
+	$(FULL) -g2012 -o /tmp/sim_rd ../rtl/event_reader.sv ../rtl/event_pe.sv \
+	    ../tb/ddr3_model.sv ../tb/tb_event_reader.sv
+	$(VV) /tmp/sim_rd
