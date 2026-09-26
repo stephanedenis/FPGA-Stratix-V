@@ -107,9 +107,12 @@ croire le seul PE.
 ## 6. Ce qui reste ouvert
 
 1. **La fréquence est limitée par le lecteur** (110 MHz contre 177 pour le banc de
-   32 PE seuls). Pipeline l'arithmétique d'adresses — le chemin critique est
-   `req_cur_q → décalage → addition → req_addr` — devrait ramener l'ensemble vers
-   150-170 MHz et faire tomber le nombre de voies nécessaires de 44 à ~30.
+   32 PE seuls). J'ai testé l'hypothèse du chemin critique sur l'arithmétique
+   d'adresses en pré-calculant `lists_ptr + (cur >> 2)` dans un registre : la
+   fréquence **baisse** légèrement (106,4 au lieu de 109,9 MHz). Le chemin
+   critique est donc ailleurs — probablement dans la logique d'état et de FIFO,
+   pas dans l'addition 32 bits. Piste suivante : découper la machine à états ou
+   sortir le comparateur d'occupation du chemin de commande mémoire.
 2. **Le contrôleur DDR3 lui-même n'est pas écrit** : le modèle de simulation a une
    latence fixe et un débit idéal. Un vrai contrôleur (ou l'IP UniPHY de Quartus)
    a des banques, des rafraîchissements et des reprises ; c'est lui qui décidera

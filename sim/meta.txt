@@ -1,9 +1,9 @@
-n_src 8
-n_out 512
+n_src 64
+n_out 4864
 table_ptr 4
-act_ptr 12
-lists_ptr 14
-act_words 8
-list_words 4080
-mem_words 1034
-n_events 4080
+act_ptr 68
+lists_ptr 84
+act_words 64
+list_words 309020
+mem_words 77339
+n_events 309020
