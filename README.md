@@ -24,6 +24,9 @@ qsf/
   nipada_k1.sdc             Contraintes timing 200 MHz
   nipada_k2.sdc             Contraintes timing 200 MHz
 
+pcie_x1/                    Chantier séparé : endpoint PCIe x1 (plan + squelette)
+  README.md                 Point d'entrée, règles et premiers jalons
+
 device/
   5SGSKF40I3LNAC.md         Fiche device corrigée + plan de bringup
 
@@ -31,6 +34,8 @@ docs/
   carte-storey-peak.md      Référence matérielle vérifiée (specs, horloges, PCIe, JTAG)
   toolchain.md              Quartus : éditions, libs de compat, licence, JTAG
   multicartes.md            Mise à l'échelle : 1→2→4 cartes, ring 40G, NUMA
+  projet-pcie-x1.md         Chantier PCIe x1 : plan, phases, critères, risques
+  journal-pcie-x1.md        Journal des sessions du chantier x1
   bellman_ford_rtl.md       Architecture RTL du Kernel 2
   journal-bringup.md        Journal daté des constats matériels (2026-09-25)
 
@@ -143,6 +148,10 @@ prochain chantier RTL. Détails : [`docs/journal-bringup.md`](docs/journal-bring
 6. **Design de référence** : `bash tools/fetch_reference_design.sh` (DDR3 ~9,7 Go/s,
    DMA ~6,5 Go/s) — socle du bringup PCIe.
 7. Kernel 2 graphe complet v35 (N_NODES=1753, N_EDGES≈10000).
+8. **Chantier PCIe x1** — rendre les Storey Peak utilisables dans les slots PCH
+   x1 du rig GW-B856D. Projet **séparé** : [`pcie_x1/`](pcie_x1/README.md) et
+   plan [`docs/projet-pcie-x1.md`](docs/projet-pcie-x1.md). Ne pas modifier le
+   projet NIPADA x8 existant.
 
 ### Commandes de compilation (vérifiées)
 

@@ -18,6 +18,7 @@ references/
 greybox_tmp/
 *.qdb
 *.sof
+*.svf
 *.pof
 *.jic
 *.rbf
