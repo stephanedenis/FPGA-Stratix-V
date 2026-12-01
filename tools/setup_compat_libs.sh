@@ -39,9 +39,21 @@ echo "==> Bibliothèques de compatibilité Quartus dans $DEST"
 fetch_rpm 'libnsl1-[0-9][^"]*\.x86_64\.rpm'            'libnsl1-2.38-150600.12.1.x86_64.rpm'
 fetch_rpm 'libgthread-2_0-0-[0-9][^"]*\.x86_64\.rpm'   'libgthread-2_0-0-2.78.3-150600.2.2.x86_64.rpm'
 
+# libudev.so.0 : Quartus 21.1 est bâti pour l'ancienne API udev, Tumbleweed ne
+# fournit que libudev.so.1. Sans ce lien, `jtagd` ne fait aucune détection USB
+# (« No USB device change detection ») et aucun câble JTAG n'est énuméré.
+# Découvert le 2026-12-01 en réparant le câble OTMA FT232H.
+for cand in /lib64/libudev.so.1 /usr/lib64/libudev.so.1; do
+    if [ -e "$cand" ]; then
+        ln -sf "$cand" "$DEST/lib64/libudev.so.0"
+        echo "  lien : $DEST/lib64/libudev.so.0 → $cand"
+        break
+    fi
+done
+
 echo
 echo "==> Vérification"
-for so in lib64/libnsl.so.1 usr/lib64/libgthread-2.0.so.0; do
+for so in lib64/libnsl.so.1 usr/lib64/libgthread-2.0.so.0 lib64/libudev.so.0; do
     if [ -e "$DEST/$so" ]; then
         echo "  OK   $so"
     else

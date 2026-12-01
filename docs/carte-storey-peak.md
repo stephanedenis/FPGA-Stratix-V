@@ -87,11 +87,26 @@ jeu de données sérieux vit en **DDR3**, pas en M20K.
   - **Quartus Programmer** : nécessite le driver JTAG maison
     ([jtag-quartus-ft232h](https://github.com/j-marjanovic/jtag-quartus-ft232h), version
     Windows [ici](https://github.com/ruurdk/jtag-quartus-ft323h-windows)) — il doit être
-    compilé et copié dans `quartus/bin64`. **Utiliser l'OpenOCD autonome, pas celui livré
+    compilé et copié dans `quartus/linux64`. **Utiliser l'OpenOCD autonome, pas celui livré
     avec Quartus.**
+
+    ✅ **Validé le 2026-12-01** : `jtagconfig` voit `OTMA FT232H [bus-instance]` +
+    `029070DD 5SGSMD5K1`, et `quartus_pgm` configure le FPGA. Deux prérequis
+    (détail dans [`toolchain.md`](toolchain.md) §4) : lien `libudev.so.0` dans
+    `~/fpga-compat/lib64`, et `LD_PRELOAD=/usr/lib64/libstdc++.so.6`
+    (`GLIBCXX_3.4.32` exigé par le greffon). Le tout est enchaîné par
+    `bash tools/quartus_pgm_otma.sh …`.
 - ⚠️ Sur Linux, le module `ftdi_sio` s'accapare le FT232H (il crée un `/dev/ttyUSB*`).
-  Pour le JTAG il faut le décharger ou l'interdire via udev.
-- ⚠️ **Sauvegarder le firmware d'usine (EEPROM) avant toute programmation.**
+  OpenOCD le détache tout seul via libusb ; **inutile de décharger le module**.
+- ⚠️ **Sauvegarder le firmware d'usine (flash 25Q256A) avant toute programmation.**
+  La lecture se fait par `quartus_pgm -m jtag -o "e;<sortie>.jic;EPCQ256"`, après
+  avoir chargé le *flash loader* `sfl_enhanced_01_029070dd.sof`
+  (`quartus/common/devinfo/programmer/`) si le programmateur se plaint de
+  « Flash Loader IP not loaded ». Voir [`../safe_idle/README.md`](../safe_idle/README.md).
+- **Flash de configuration** : Micron **N25Q256A83E40**, 256 Mbit (32 Mo), SOIC-16,
+  compatible **EPCQ256** pour Quartus. Image d'usine publique (sauvegarde de secours) :
+  `~/GitHub/storey-peak/firmware/N25Q256A83E40.bin`
+  (sha256 `cd5f7f235a4821fd48a5da029291c69df5fe40be0b924f785380ecb278cf8274`).
 - Le ref design possède aussi un `signal_tap/forty_gig.stp` : la chaîne 40G a été sondée,
   mais **aucun exemple d'utilisation des connecteurs QSFP+ n'est publié** à ce jour.
 

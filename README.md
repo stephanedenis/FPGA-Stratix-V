@@ -27,6 +27,10 @@ qsf/
 pcie_x1/                    Chantier séparé : endpoint PCIe x1 (plan + squelette)
   README.md                 Point d'entrée, règles et premiers jalons
 
+safe_idle/                 Bitstream « inerte » : la carte ne bloque plus le POST du rig
+  README.md                 But, build, programmation SRAM/flash, retour usine
+  safe_idle.sv              Aucun PCIe, aucune E/S vers le slot, 2 LED témoins
+
 device/
   5SGSKF40I3LNAC.md         Fiche device corrigée + plan de bringup
 
@@ -43,6 +47,7 @@ tools/
   host_check.sh             Diagnostic hôte + carte (PCIe, slots, NVLink, USB, outils)
   jtag_scan.sh              Scan chaîne JTAG (OpenOCD + FT232H, sans root)
   jtag_program_svf.sh       Programmation FPGA via SVF (sans driver Quartus)
+  quartus_pgm_otma.sh       Programmation via Quartus Programmer + câble FT232H (flash incluse)
   quartus_env.sh            Environnement Quartus 21.1 (à sourcer)
   setup_compat_libs.sh      Rend Quartus exécutable sur Tumbleweed (sans sudo)
   fetch_reference_design.sh Récupère les designs communautaires dans references/
@@ -85,6 +90,31 @@ tools/
 | JTAG | ✅ **chaîne validée** : IDCODE `0x029070dd` via OpenOCD + FT232H, sans root |
 
 Diagnostic complet : `bash tools/host_check.sh` — détails : `docs/journal-bringup.md`.
+
+### Mise en slot sans risque — `safe_idle/` (2026-12-01)
+
+Une carte d'usine se configure en **endpoint PCIe x8** : dans un slot PCH x1 du
+rig GW-B856D, elle bloque le POST. Le bitstream [`safe_idle/`](safe_idle/README.md)
+est l'inverse : **aucun Hard IP PCIe, aucun transceiver, toutes les broches du
+connecteur en haute impédance** (14 ALM, 2 LED témoins). Programmé dans la flash
+de configuration (25Q256A = EPCQ256), il rend la carte inoffensive **à chaque
+démarrage**, quel que soit le slot.
+
+```bash
+cd safe_idle && quartus_sh --flow compile safe_idle
+bash ../tools/quartus_pgm_otma.sh -m jtag -o "p;output_files/safe_idle.sof"   # SRAM
+bash ../tools/quartus_pgm_otma.sh -m jtag -o "p;safe_idle.jic"                # flash (persistant)
+```
+
+**État 2026-12-01** : compilation OK, programmation **SRAM validée** (LED7 fixe +
+LED0 clignotante), **sauvegarde d'usine faite** (32 Mo lus en 17 min,
+`backups/storey-peak-factory-20261201-1521.jic`) puis **flash écrite et vérifiée
+par CRC** (24 min). La carte est prête : à la prochaine mise sous tension elle
+démarre en `safe_idle`, sans aucun endpoint PCIe.
+
+⚠️ L'image d'usine de **cette** carte diffère de l'image publique
+`~/GitHub/storey-peak/firmware/N25Q256A83E40.bin` (révision différente) : pour un
+retour usine, utiliser la sauvegarde de `backups/`, pas l'image publique.
 
 ---
 

@@ -1,0 +1,11 @@
+# -------------------------------------------------------------------------- #
+# Quartus Prime — projet safe_idle
+# Bitstream « inerte » : aucun endpoint PCIe, aucune E/S vers le slot.
+# -------------------------------------------------------------------------- #
+
+QUARTUS_VERSION = "21.1"
+DATE = "14:52:00  December 01, 2026"
+
+# Revisions
+
+PROJECT_REVISION = "safe_idle"

@@ -159,15 +159,37 @@ Points confirmés par la mesure :
 - **Aucun root nécessaire.** OpenOCD (0.12.0, `zypper install openocd`) détache lui-même
   `ftdi_sio` via libusb — inutile de faire `modprobe -r ftdi_sio`. Le FT232H reste
   accessible en UART (`/dev/ttyUSB0`) pour le port série du Nios.
-- **`jtagconfig` de Quartus ne voit rien** sans le driver maison : OpenOCD est le chemin
-  recommandé.
 - **Programmation sans driver Quartus** : générer un SVF
   (`quartus_cpf -c design.sof design.svf`) puis `bash tools/jtag_program_svf.sh design.svf`.
   Écrit dans la **SRAM de configuration (volatile)** → le bitstream d'usine reste intact
   dans la flash : c'est le mode sans risque pour les premiers tests.
-- **`jtagd` de Quartus** (si vraiment nécessaire) : compiler
-  [jtag-quartus-ft232h](https://github.com/j-marjanovic/jtag-quartus-ft232h), le copier dans
-  `quartus/bin64/`, arrêter *et désactiver* le serveur JTAG, tuer les `jtagserver` résiduels.
+- **Quartus Programmer (câble « OTMA FT232H ») — ✅ validé le 2026-12-01.**
+  Le greffon [jtag-quartus-ft232h](https://github.com/j-marjanovic/jtag-quartus-ft232h)
+  est installé dans `quartus/linux64/libjtag_hw_otma.so`, mais **deux pièges** empêchent
+  `jtagconfig`/`quartus_pgm` de le voir :
+
+  1. **`libudev.so.0` manquant** sur Tumbleweed → `jtagd` ne fait aucune détection USB
+     (« No USB device change detection ») et n'énumère rien. Contourné par un lien
+     `~/fpga-compat/lib64/libudev.so.0 → /lib64/libudev.so.1` (créé par
+     `tools/setup_compat_libs.sh`).
+  2. **`GLIBCXX_3.4.32` manquant** : le greffon est bâti avec un GCC récent, alors que
+     Quartus 21.1 embarque un vieux `libstdc++`. Il faut `LD_PRELOAD=/usr/lib64/libstdc++.so.6`
+     dans l'environnement de `jtagd`/`quartus_pgm`.
+
+  Enfin, le MPSSE du FT232H doit être **initialisé par OpenOCD juste avant**, et `jtagd`
+  doit être tué (il garde le FT232H ouvert). Les trois étapes sont enchaînées par :
+
+  ```bash
+  bash tools/quartus_pgm_otma.sh -m jtag -o "p;output_files/safe_idle.sof"
+  ```
+
+  Validé : `jtagconfig` liste `OTMA FT232H [bus-instance]` + `029070DD 5SGSMD5K1`,
+  `quartus_pgm -o "p;…sof"` configure le FPGA, et une **lecture de la flash** par
+  `-o "e;fichier.jic;EPCQ256"` fonctionne avec le *flash loader* `sfl_enhanced_01_029070dd.sof`
+  (présent dans `quartus/common/devinfo/programmer/`).
+  ⚠️ La lecture/écriture flash peut demander de **charger d'abord le SFL** en SRAM
+  (`-o "p;…/sfl_enhanced_01_029070dd.sof"`).
+- **`-l`/`--list`** de `quartus_pgm` est incompatible avec `-c` : `quartus_pgm -l` seul.
 - ⚠️ **Piège câble** : un câble USB sans lignes de données produit
   `device descriptor read/64, error -71` et laisse le port bloqué en état `default` — le
   périphérique devient **invisible dans `lsusb`** (le noyau ne réessaie jamais). Toujours

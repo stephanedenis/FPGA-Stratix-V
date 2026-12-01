@@ -153,8 +153,16 @@ expiré, repasser par `tools/install_license.sh`.
 - un programmateur EEPROM externe (SOIC-8/16 selon le boîtier).
 
 Tant que la sauvegarde n'est pas faite et **restaurée au moins une fois**, on
-reste en **programmation SRAM volatile** (SVF). Le dépôt ne contient pas encore
-d'outil SFL : c'est une tâche de la phase 0.
+reste en **programmation SRAM volatile** (SVF).
+
+✅ **Outillage validé le 2026-12-01** (voir [`carte-storey-peak.md`](carte-storey-peak.md) §5
+et [`toolchain.md`](toolchain.md) §4) : le *Serial Flash Loader* interne de
+Quartus fonctionne via le câble FT232H (`sfl_enhanced_01_029070dd.sof`), la
+lecture (`-o "e;fichier.jic;EPCQ256"`, 17 min pour 32 Mo) et l'écriture
+(`-o "p;fichier.jic"`) sont opérationnelles. Sauvegarde d'usine déjà faite pour
+la carte du banc (`backups/storey-peak-factory-20261201-1521.jic`). Le bitstream
+x1 pourra donc être rendu persistant par la flash comme prévu en phase 5 —
+la sauvegarde de **chaque** carte reste obligatoire avant de l'écrire.
 
 ### 6.3 Programmation SRAM et redémarrage à chaud
 

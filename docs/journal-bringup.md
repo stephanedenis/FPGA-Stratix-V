@@ -1,4 +1,4 @@
-# Journal de bring-up — 2026-09-25
+# Journal de bring-up — 2026-09-25 → 2026-12-01
 
 > Trace datée des constats faits sur `Hauru` (Dell Precision Tower 7910, openSUSE
 > Tumbleweed, 2× Xeon E5-2687W v3, 2× Quadro RTX 5000, 1 carte Stratix V installée).
@@ -206,3 +206,88 @@ Enseignements :
   Les deux `.qpf` sont désormais versionnés (`qsf/nipada_k1.qpf`, `nipada_k2.qpf`).
 - Le `.qsf` de travail doit se trouver dans `qsf/` (le template référence `../rtl/…`).
 - `tb/qrun.log` est un artefact de run : désuivi et ajouté au `.gitignore`.
+
+## 8. 2026-12-01 — bitstream inerte `safe_idle` : la carte ne bloque plus le POST
+
+**Contexte.** Les 4 Storey Peak installées dans les 4 slots PCH x1 du rig GW-B856D
+empêchent le démarrage (cf. `../../equipment-rig/docs/stratix-pcie.md`). Une carte
+d'usine se configure en **endpoint PCIe x8** (BAR0 256 Mo) : ce n'est pas ce qu'un
+slot x1 attend, et le BIOS B85 n'a pas de repli. Objectif : une image qui ne présente
+**rien** au bus, persistante d'un démarrage à l'autre.
+
+**Décision.** Bitstream `safe_idle` (`safe_idle/`) : aucun Hard IP PCIe, aucun
+transceiver, aucune E/S affectée (`RESERVE_ALL_UNUSED_PINS = AS INPUT TRI-STATED`).
+Seules sorties : LED0/LED7, pilotées par l'oscillateur local `CLK_125M` (`PIN_M23`).
+Aucune dépendance au refclk PCIe.
+
+**Compilation** (`quartus_sh --flow compile safe_idle`, 1 min 48 s, 0 erreur) :
+
+| Mesure | Résultat |
+|--------|----------|
+| ALM | **14 / 172 600** |
+| Registres | 27 |
+| Broches | **3 / 864** |
+| HSSI (PCS/PMA, 8 lignes du rapport) | **0 / 36** |
+| PLL / DSP / M20K | 0 / 0 / 0 |
+| Setup / hold | **+6,891 ns / +0,054 ns** (125 MHz) |
+| Images | `safe_idle.sof` (25 Mo), `safe_idle.jic` (32 Mo + en-tête, EPCQ256) |
+
+**Quartus Programmer / câble « OTMA FT232H » — ce qui bloquait.** Le greffon
+`libjtag_hw_otma.so` était installé depuis juin, mais `jtagconfig` répondait
+« No JTAG hardware available ». Trois causes empilées :
+
+1. **`libudev.so.0` absent** (Tumbleweed ne fournit que `.so.1`) → `jtagd` démarre avec
+   « No USB device change detection » et n'énumère **aucun** greffon. Contourné par
+   `~/fpga-compat/lib64/libudev.so.0 → /lib64/libudev.so.1`.
+2. **`GLIBCXX_3.4.32` absent** du `libstdc++` livré avec Quartus 21.1 → le `dlopen` du
+   greffon échoue silencieusement. Contourné par
+   `LD_PRELOAD=/usr/lib64/libstdc++.so.6`.
+3. Le **MPSSE du FT232H doit être initialisé par OpenOCD juste avant**, et `jtagd` tué
+   (il garde le périphérique ouvert).
+
+Les trois étapes sont enchaînées par `bash tools/quartus_pgm_otma.sh …`.
+Résultat : `jtagconfig` liste `OTMA FT232H [bus-instance]` + `029070DD 5SGSMD5K1`.
+
+**Validé sur la carte au banc (alimentée par riser, hors PCIe).**
+
+- **SRAM** : `quartus_pgm -m jtag -o "p;output_files/safe_idle.sof"` →
+  « Configuration succeeded — 1 device(s) configured », **3 min 52 s** (25 Mo à 2 MHz).
+  Témoin visuel : **LED7 fixe + LED0 qui clignote**.
+- **Flash** : conversion `.sof → .jic` en `-d EPCQ256 -s 5SGSMD5K1F40C1` (0 erreur).
+  Le *flash loader* de ce device existe bien :
+  `quartus/common/devinfo/programmer/sfl_enhanced_01_029070dd.sof`.
+  Sans lui, `quartus_pgm` échoue immédiatement sur
+  « Flash Loader IP not loaded on device 1 » ; en le chargeant d'abord en SRAM
+  (`-o "p;…/sfl_enhanced_01_029070dd.sof"`, 3 min 42 s), la lecture/l'écriture flash
+  démarre.
+  **Sauvegarde de cette carte** : `-o "e;backups/storey-peak-factory-<date>.jic;EPCQ256"`,
+  **17 min** pour 32 Mo (`Device 1 silicon ID is 0x19`). Fichier obtenu :
+  `backups/storey-peak-factory-20261201-1521.jic`,
+  sha256 `d309759d9acecf8a91ff49bcf4e5a04605aa42d196968b58422fd04a0b3cca9d`.
+  ⚠️ Son contenu **diffère** de l'image publique `N25Q256A83E40.bin` de
+  `~/GitHub/storey-peak/firmware/` (versions d'usine différentes) — d'où
+  l'intérêt de garder la sauvegarde **de cette carte**, pas seulement l'image
+  publique.
+
+**Écriture dans la flash — ✅ faite le 2026-12-01.**
+
+```
+quartus_pgm -o "pv;safe_idle/safe_idle.jic"    # Erasing → Programming → CRC verification
+→ Successfully performed operation(s), 0 erreur, 24 min 02 s
+```
+
+La carte boote désormais sur `safe_idle` à chaque mise sous tension : **aucun
+endpoint PCIe**. Vérification finale = **couper puis remettre l'alimentation**
+(pas un reboot, qui garderait la SRAM) : LED7 fixe + LED0 clignotante, sans
+aucun câble JTAG. Puis, dans un slot du rig : `lspci -Dnn | grep -i 1414` doit
+être vide et le POST doit passer.
+
+**Pièges.**
+
+- Deux `quartus_pgm` simultanés se tuent mutuellement (même `jtagd`) et laissent le
+  processus bloqué sur un socket mort → un verrou `flock` a été ajouté au script.
+- `quartus_pgm -l` est incompatible avec `-c` (utiliser `quartus_pgm -l` seul).
+- Une programmation SRAM prend **~4 min** : le `.sof` est décompressé en 25 Mo et poussé
+  à 2 MHz. Prévoir le temps, ne pas interrompre.
+- L'écriture flash (32 Mo) est plus longue encore : la lancer en arrière-plan et
+  surveiller, sans lancer d'autre opération JTAG en parallèle.
