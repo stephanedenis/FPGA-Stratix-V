@@ -40,12 +40,14 @@ docs/
   multicartes.md            Mise à l'échelle : 1→2→4 cartes, ring 40G, NUMA
   projet-pcie-x1.md         Chantier PCIe x1 : plan, phases, critères, risques
   journal-pcie-x1.md        Journal des sessions du chantier x1
+  inventaire-cartes.md      Registre des cartes (étiquettes, sauvegardes, emplacements)
   bellman_ford_rtl.md       Architecture RTL du Kernel 2
   journal-bringup.md        Journal daté des constats matériels (2026-09-25)
 
 tools/
   host_check.sh             Diagnostic hôte + carte (PCIe, slots, NVLink, USB, outils)
   jtag_scan.sh              Scan chaîne JTAG (OpenOCD + FT232H, sans root)
+  jtag_read_id.sh           Lit IDCODE + USERCODE du FPGA (2 s)
   jtag_program_svf.sh       Programmation FPGA via SVF (sans driver Quartus)
   quartus_pgm_otma.sh       Programmation via Quartus Programmer + câble FT232H (flash incluse)
   quartus_env.sh            Environnement Quartus 21.1 (à sourcer)
