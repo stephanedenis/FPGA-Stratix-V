@@ -108,9 +108,9 @@ bash ../tools/quartus_pgm_otma.sh -m jtag -o "p;output_files/safe_idle.sof"   # 
 bash ../tools/quartus_pgm_otma.sh -m jtag -o "p;safe_idle.jic"                # flash (persistant)
 ```
 
-**État 2026-12-01** : **deux cartes** préparées. Pour chacune : sauvegarde
+**État 2026-12-01** : **trois cartes** préparées. Pour chacune : sauvegarde
 d'usine (32 Mo, 17 min, `backups/storey-peak-factory-*.jic`) puis flash écrite
-et **vérifiée par CRC** (~24 min). Les deux images d'usine sont identiques
+et **vérifiée par CRC** (~24 min). Les trois images d'usine sont identiques
 (sha256 `d309759d…`).
 
 Première carte **validée de bout en bout** : dans un slot du rig, celui-ci

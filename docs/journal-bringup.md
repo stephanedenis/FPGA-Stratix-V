@@ -295,6 +295,11 @@ Les deux cartes ont une image d'usine **identique** (sha256 `d309759d…`) :
 même révision. Le SFL reste en SRAM entre les étapes, il n'y a donc pas à le
 recharger entre la lecture et l'écriture.
 
+**Troisième carte (2026-12-01, 19:56 → 20:41).** Même procédure : SFL
+(3 min 48), sauvegarde `backups/storey-peak-factory-carte3-20261201-1956.jic`
+(16 min 18), **sha256 identique aux deux premières**, écriture `safe_idle`
+(erase + program + CRC, 0 erreur, 23 min 11 s).
+
 **Vérification dans le rig (première carte) — 2026-12-01 18:59.**
 
 - `uptime` = **1 h 40** → le rig a booté normalement avec la carte dans un slot

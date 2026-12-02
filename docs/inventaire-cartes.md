@@ -10,10 +10,10 @@
 |---|---|---|---|---|
 | 1 | `SP-1` | `backups/storey-peak-factory-20261201-1521.jic` | 2026-12-01 15:45 | **rig**, slot à noter |
 | 2 | `SP-2` | `backups/storey-peak-factory-carte2-20261201-1826.jic` | 2026-12-01 19:11 | banc Hauru |
-| 3 | à poser | — | — | — |
+| 3 | `SP-3` | `backups/storey-peak-factory-carte3-20261201-1956.jic` | 2026-12-01 20:41 | banc Hauru |
 | 4 | à poser | — | — | — |
 
-Les deux sauvegardes d'usine sont **identiques** (sha256
+Les **trois** sauvegardes d'usine sont **identiques** (sha256
 `d309759d9acecf8a91ff49bcf4e5a04605aa42d196968b58422fd04a0b3cca9d`) : même
 révision de firmware.
 

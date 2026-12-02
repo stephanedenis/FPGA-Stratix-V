@@ -149,7 +149,7 @@ L'image d'usine publique est aussi versionnée hors dépôt :
 
 ## Préparer plusieurs cartes
 
-Procédure validée sur **2 cartes** le 2026-12-01 (les deux flashes sont
+Procédure validée sur **3 cartes** le 2026-12-01 (les trois flashes sont
 écrites et vérifiées par CRC). Carte sur le banc (riser + USB), puis dans
 l'ordre :
 
@@ -165,7 +165,7 @@ le FPGA n'est pas reconfiguré). Ne jamais lancer deux `quartus_pgm` en
 parallèle : le script pose un verrou `flock`, mais un `openocd` manuel peut
 aussi entrer en conflit.
 
-Sur les deux cartes du 2026-12-01, l'image d'usine était **identique**
+Sur les trois cartes du 2026-12-01, l'image d'usine était **identique**
 (sha256 `d309759d…`) — vérifier quand même à chaque carte : une révision
 différente est possible.
 
