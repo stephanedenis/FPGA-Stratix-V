@@ -300,6 +300,26 @@ recharger entre la lecture et l'écriture.
 (16 min 18), **sha256 identique aux deux premières**, écriture `safe_idle`
 (erase + program + CRC, 0 erreur, 23 min 11 s).
 
+**Quatrième carte (2026-12-01, 22:24 → 23:09).** SFL 3 min 46 ; sauvegarde
+`backups/storey-peak-factory-carte4-20261201-2224.jic` (16 min 26) —
+**image d'usine DIFFÉRENTE** des trois autres (sha256 `327f099e…` contre
+`d309759d…`) : même structure de flash, mêmes zones effacées, mais bitstream
+différent (autre révision d'usine). Écriture `safe_idle` : erase + program +
+CRC, 0 erreur, 23 min 33 s.
+
+**Récapitulatif du lot (2026-12-01).**
+
+| Carte | Sauvegarde | sha256 usine | Écriture flash |
+|---|---|---|---|
+| 1 | 15:21, 17 min | `d309759d…` | 15:45, 24 min 02 |
+| 2 | 18:47, 17 min | `d309759d…` | 19:11, 23 min 26 |
+| 3 | 20:16, 16 min 18 | `d309759d…` | 20:41, 23 min 11 |
+| 4 | 22:44, 16 min 26 | `327f099e…` | 23:09, 23 min 33 |
+
+Soit ~45 min par carte (SFL 4 min + lecture 17 min + écriture 24 min), et
+**une révision d'usine différente sur quatre** : la sauvegarde par carte n'est
+pas une précaution de principe.
+
 **Vérification dans le rig (première carte) — 2026-12-01 18:59.**
 
 - `uptime` = **1 h 40** → le rig a booté normalement avec la carte dans un slot

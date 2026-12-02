@@ -11,11 +11,15 @@
 | 1 | `SP-1` | `backups/storey-peak-factory-20261201-1521.jic` | 2026-12-01 15:45 | **rig**, slot à noter |
 | 2 | `SP-2` | `backups/storey-peak-factory-carte2-20261201-1826.jic` | 2026-12-01 19:11 | banc Hauru |
 | 3 | `SP-3` | `backups/storey-peak-factory-carte3-20261201-1956.jic` | 2026-12-01 20:41 | banc Hauru |
-| 4 | à poser | — | — | — |
+| 4 | `SP-4` | `backups/storey-peak-factory-carte4-20261201-2224.jic` | 2026-12-01 23:09 | banc Hauru |
 
-Les **trois** sauvegardes d'usine sont **identiques** (sha256
-`d309759d9acecf8a91ff49bcf4e5a04605aa42d196968b58422fd04a0b3cca9d`) : même
-révision de firmware.
+Les sauvegardes d'usine des cartes 1, 2 et 3 sont **identiques** (sha256
+`d309759d9acecf8a91ff49bcf4e5a04605aa42d196968b58422fd04a0b3cca9d`).
+**La carte 4 est différente** : sha256
+`327f099e207399ff1299d6e88a64abd41a2482a8dc175d8716f9c24b6b3b7bd5` — même
+structure de flash (mêmes zones effacées), bitstream différent : autre révision
+d'usine. C'est la preuve qu'il faut sauvegarder **chaque** carte et ne jamais
+restaurer une image provenant d'une autre.
 
 ## Pourquoi on ne peut pas les distinguer par logiciel
 

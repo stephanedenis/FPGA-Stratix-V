@@ -149,7 +149,7 @@ L'image d'usine publique est aussi versionnée hors dépôt :
 
 ## Préparer plusieurs cartes
 
-Procédure validée sur **3 cartes** le 2026-12-01 (les trois flashes sont
+Procédure validée sur **4 cartes** le 2026-12-01 (les quatre flashes sont
 écrites et vérifiées par CRC). Carte sur le banc (riser + USB), puis dans
 l'ordre :
 
@@ -165,9 +165,11 @@ le FPGA n'est pas reconfiguré). Ne jamais lancer deux `quartus_pgm` en
 parallèle : le script pose un verrou `flock`, mais un `openocd` manuel peut
 aussi entrer en conflit.
 
-Sur les trois cartes du 2026-12-01, l'image d'usine était **identique**
-(sha256 `d309759d…`) — vérifier quand même à chaque carte : une révision
-différente est possible.
+Sur les quatre cartes du 2026-12-01, **trois avaient la même image d'usine**
+(sha256 `d309759d…`) et **la quatrième une révision différente**
+(`327f099e…`, même structure de flash mais bitstream différent). C'est
+exactement pourquoi la sauvegarde doit être faite **carte par carte** : ne
+jamais réutiliser l'image d'une autre carte pour un retour usine.
 
 **Résultat côté rig** : la première carte, installée dans un slot et démarrée
 par le rig, ne provoque **aucun** device `0x1414` sur le bus et aucune erreur
