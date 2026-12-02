@@ -282,6 +282,27 @@ endpoint PCIe**. Vérification finale = **couper puis remettre l'alimentation**
 aucun câble JTAG. Puis, dans un slot du rig : `lspci -Dnn | grep -i 1414` doit
 être vide et le POST doit passer.
 
+**Deuxième carte — même préparation (2026-12-01, 18:26 → 19:11).**
+
+| Étape | Résultat |
+|---|---|
+| JTAG | FT232H renuméroté (bus 3, dev 93), IDCODE `0x029070dd` |
+| SFL | configuré en **3 min 45** |
+| Sauvegarde | `backups/storey-peak-factory-carte2-20261201-1826.jic`, **17 min** |
+| Écriture `safe_idle` | erase + program + CRC, 0 erreur, **23 min 26 s** |
+
+Les deux cartes ont une image d'usine **identique** (sha256 `d309759d…`) :
+même révision. Le SFL reste en SRAM entre les étapes, il n'y a donc pas à le
+recharger entre la lecture et l'écriture.
+
+**Vérification dans le rig (première carte) — 2026-12-01 18:59.**
+
+- `uptime` = **1 h 40** → le rig a booté normalement avec la carte dans un slot
+  (PXE, sans blocage).
+- Aucun device de vendor `0x1414` dans `/sys/bus/pci/devices` → **la carte
+  n'est pas sur le bus**, exactement le comportement voulu.
+- `dmesg` : aucune erreur PCIe, AER ou link training.
+
 **Pièges.**
 
 - Deux `quartus_pgm` simultanés se tuent mutuellement (même `jtagd`) et laissent le

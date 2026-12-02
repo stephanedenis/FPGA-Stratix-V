@@ -106,11 +106,15 @@ bash ../tools/quartus_pgm_otma.sh -m jtag -o "p;output_files/safe_idle.sof"   # 
 bash ../tools/quartus_pgm_otma.sh -m jtag -o "p;safe_idle.jic"                # flash (persistant)
 ```
 
-**État 2026-12-01** : compilation OK, programmation **SRAM validée** (LED7 fixe +
-LED0 clignotante), **sauvegarde d'usine faite** (32 Mo lus en 17 min,
-`backups/storey-peak-factory-20261201-1521.jic`) puis **flash écrite et vérifiée
-par CRC** (24 min). La carte est prête : à la prochaine mise sous tension elle
-démarre en `safe_idle`, sans aucun endpoint PCIe.
+**État 2026-12-01** : **deux cartes** préparées. Pour chacune : sauvegarde
+d'usine (32 Mo, 17 min, `backups/storey-peak-factory-*.jic`) puis flash écrite
+et **vérifiée par CRC** (~24 min). Les deux images d'usine sont identiques
+(sha256 `d309759d…`).
+
+Première carte **validée de bout en bout** : dans un slot du rig, celui-ci
+boote en PXE normalement, **aucun device `0x1414`** n'apparaît sur le bus et
+`dmesg` ne montre aucune erreur PCIe. À chaque mise sous tension, les cartes
+démarrent en `safe_idle`, sans aucun endpoint PCIe.
 
 ⚠️ L'image d'usine de **cette** carte diffère de l'image publique
 `~/GitHub/storey-peak/firmware/N25Q256A83E40.bin` (révision différente) : pour un

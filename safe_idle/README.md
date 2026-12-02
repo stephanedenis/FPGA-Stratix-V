@@ -147,6 +147,32 @@ L'image d'usine publique est aussi versionnée hors dépôt :
 `~/GitHub/storey-peak/firmware/N25Q256A83E40.bin`
 (sha256 `cd5f7f235a4821fd48a5da029291c69df5fe40be0b924f785380ecb278cf8274`).
 
+## Préparer plusieurs cartes
+
+Procédure validée sur **2 cartes** le 2026-12-01 (les deux flashes sont
+écrites et vérifiées par CRC). Carte sur le banc (riser + USB), puis dans
+l'ordre :
+
+| Étape | Commande | Durée |
+|---|---|---|
+| 0. *flash loader* | `-o "p;$SFL"` | ~4 min |
+| 1. sauvegarde d'usine | `-o "e;backups/storey-peak-factory-<carte>.jic;EPCQ256"` | ~17 min |
+| 2. écriture `safe_idle` | `-o "pv;safe_idle.jic"` | ~24 min |
+| 3. vérification | **coupure d'alimentation** → LED7 fixe + LED0 clignote | — |
+
+Les étapes 0 à 2 s'enchaînent sans recharger le SFL (il reste en SRAM tant que
+le FPGA n'est pas reconfiguré). Ne jamais lancer deux `quartus_pgm` en
+parallèle : le script pose un verrou `flock`, mais un `openocd` manuel peut
+aussi entrer en conflit.
+
+Sur les deux cartes du 2026-12-01, l'image d'usine était **identique**
+(sha256 `d309759d…`) — vérifier quand même à chaque carte : une révision
+différente est possible.
+
+**Résultat côté rig** : la première carte, installée dans un slot et démarrée
+par le rig, ne provoque **aucun** device `0x1414` sur le bus et aucune erreur
+PCIe dans `dmesg` ; le rig boote en PXE normalement.
+
 ## Vérifier que le design tourne
 
 - **LED7 fixe + LED0 qui clignote** → le FPGA est configuré et `safe_idle`
