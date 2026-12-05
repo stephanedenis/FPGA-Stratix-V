@@ -45,6 +45,13 @@ refuse un endpoint x8 en slot x1.
 
 - **Réutilisable FPGA** : ce document, `pcie_x1/` (le repli forcé), `tools/build_x8.sh`
   (Qsys + compile + SVF), `tools/jtag_*.sh`.
-- **Réutilisable rig** : `equipment-rig/scripts/slots_pcie.sh` (l'inventaire DMI/LnkCap/
-  LnkSta) et `equipment-rig/docs/pcie-slots.md`.
+- **Réutilisable rig** : [`scripts/slots_pcie.sh`](https://github.com/stephanedenis/equipment-rig/blob/main/scripts/slots_pcie.sh)
+  (l'inventaire DMI/LnkCap/LnkSta) et [`docs/pcie-slots.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/pcie-slots.md).
 - **Scratch** : `work/` (logs, bitstreams intermédiaires), non versionné.
+
+## Voir aussi
+
+- [`leds-lien.md`](leds-lien.md) — les 8 LEDs vertes indiquent la largeur négociée.
+- [`inventaire-cartes.md`](inventaire-cartes.md) — quel bitstream/carte est concerné.
+- [`equipment-rig/docs/bios-rig.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/bios-rig.md) — root ports PCH, bifurcation.
+- [`equipment-rig/docs/stratix-pcie.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/stratix-pcie.md) — diagnostic sur le rig.

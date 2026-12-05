@@ -45,3 +45,9 @@ Les signaux `pcie1_ltssmstate`, `pcie1_link_width`, `pcie1_dl_up` viennent :
 2. Instancier `link_led` et retirer les `assign` LEDS du design de référence.
 3. Le **1-HIP** d'abord (le `pcie2` désactivé) ; le **2-HIP** (x8x8) ensuite.
 4. Le test : J6B2 → 8 LEDs ; slot x1 → 1 LED ; riser sans voie → clignotement.
+
+## Voir aussi
+
+- [`projet-pcie-auto.md`](projet-pcie-auto.md) — négociation de largeur et repli inerte.
+- [`equipment-rig/docs/pcie-slots.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/pcie-slots.md) — largeur attendue par slot du rig.
+- [`carte-storey-peak.md`](carte-storey-peak.md) — broches et connecteur.

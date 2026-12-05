@@ -161,8 +161,13 @@ Points confirmés par la mesure :
   accessible en UART (`/dev/ttyUSB0`) pour le port série du Nios.
 - **Programmation sans driver Quartus** : générer un SVF
   (`quartus_cpf -c design.sof design.svf`) puis `bash tools/jtag_program_svf.sh design.svf`.
+  Options utiles pour OpenOCD : `quartus_cpf -c -n p --frequency=<MHz> --voltage=<V>`
+  fixe le TCK et la tension du SVF (valeurs à faire confirmer par la carte).
   Écrit dans la **SRAM de configuration (volatile)** → le bitstream d'usine reste intact
   dans la flash : c'est le mode sans risque pour les premiers tests.
+- **Plusieurs FTDI sur la machine** (le rig en a quatre) : choisir le FT232H par
+  `-c "ftdi_location <bus>-<port>"` (relevé par `lsusb -t`), sinon OpenOCD prend
+  le premier trouvé. À ajouter à la ligne `openocd` du script ou dans un `.cfg` local.
 - **Quartus Programmer (câble « OTMA FT232H ») — ✅ validé le 2026-12-01.**
   Le greffon [jtag-quartus-ft232h](https://github.com/j-marjanovic/jtag-quartus-ft232h)
   est installé dans `quartus/linux64/libjtag_hw_otma.so`, mais **deux pièges** empêchent
@@ -196,6 +201,25 @@ Points confirmés par la mesure :
   tester le câble avant de suspecter la carte.
 - ⚠️ **Sauvegarder la flash de configuration d'usine** avant toute programmation *de la
   flash* (nécessite un design SFL ou un programmateur EEPROM externe, cf. `docs/journal-bringup.md`).
+
+### 4.1 Deuxième Hard IP PCIe (hack `preload_me.so`)
+
+La carte a **2 Hard IP Gen3 x8**, mais Quartus 21.1 n'en expose qu'un pour
+`5SGSMD5K1F40C1` : le second est désactivé par la base device, et le bitstream
+d'usine n'en présente qu'un. Le hack communautaire intercepte
+`DEV_DIE_INFO::is_global_id_enabled` dans `libddb_dev.so` pour réactiver le bloc
+PCIe interdit (global id `1174964`) :
+
+```bash
+cd references/storey-peak/sv_second_pcie_hip   # non versionné (cf. fetch_reference_design.sh)
+gcc -shared -o preload_me.so -fPIC preload_me.c
+LD_PRELOAD=`pwd`/preload_me.so ~/intelFPGA/21.1/quartus/bin/quartus
+```
+
+Le HIP supplémentaire se place ensuite dans le design à partir de la contrainte
+d'horloge de référence du connecteur. Source et explication :
+[`references/storey-peak/sv_second_pcie_hip/README.md`](https://github.com/ruurdk/storey-peak/tree/main/sv_second_pcie_hip)
+(récupéré par `tools/fetch_reference_design.sh`, absent de ce dépôt).
 
 ## 5. Simulation (inchangée, indépendante)
 
@@ -305,3 +329,13 @@ Composants présents dans l'archive : `stratixv`, `stratixiv`, `arriav`, `arriav
 > Questa FSE 2025.3 fourni avec l'installation Pro 26.1 (`~/altera_pro/26.1/questa_fse`).
 > Seule la famille **Stratix V** est installée pour Quartus (les autres `.qdz` sont
 > disponibles dans l'archive si un jour nécessaire).
+
+## Voir aussi
+
+- [`carte-storey-peak.md`](carte-storey-peak.md) — matériel, JTAG, flash.
+- [`../safe_idle/README.md`](../safe_idle/README.md) — programmation SRAM/flash, SFL, retour usine.
+- [`equipment-rig`](https://github.com/stephanedenis/equipment-rig) — slots PCIe, BIOS, NIC sur `PEG0`.
+- [`bios-menu-capture`](https://github.com/stephanedenis/bios-menu-capture) — capture VGA-USB + OCR des menus BIOS.
+
+> **Testé sur la carte** : `--frequency=6MHz --voltage=2.5` → SVF de 52 Mo joué par OpenOCD
+> (`ftdi_location 2-1.3.1`, 6 MHz) : **42,5 s, 20 commandes, 0 erreur**. Ces valeurs sont mesurées.

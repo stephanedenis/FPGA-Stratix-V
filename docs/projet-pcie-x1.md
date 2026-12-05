@@ -169,6 +169,8 @@ la sauvegarde de **chaque** carte reste obligatoire avant de l'écrire.
 `quartus_cpf -c design.sof design.svf` puis
 `tools/jtag_program_svf.sh design.svf` écrivent dans la **SRAM de
 configuration**, volatile. Le bitstream d'usine reste dans la flash.
+Options (`-n p`, `--frequency`, `--voltage`) et sélection du FT232H par
+`ftdi_location` : [`toolchain.md`](toolchain.md) §4.
 
 Après programmation, il faut **un redémarrage à chaud** (`reboot`), pas une
 coupure d'alimentation : la configuration FPGA doit rester alimentée pendant
@@ -377,4 +379,6 @@ Le journal est la preuve du bring-up ; il doit être versionné.
 - [`journal-bringup.md`](journal-bringup.md) — constats du 2026-09-25.
 - [pp-sp-reference-design](https://github.com/j-marjanovic/pp-sp-reference-design) — Qsys et contraintes.
 - [ruurdk/storey-peak](https://github.com/ruurdk/storey-peak) — BOM, ressources, bifurcation.
-- [`../../equipment-rig/docs/stratix-pcie.md`](../../equipment-rig/docs/stratix-pcie.md) — BIOS et test sur le rig.
+- [`equipment-rig/docs/stratix-pcie.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/stratix-pcie.md) — BIOS et test sur le rig.
+- [`equipment-rig/docs/pcie-slots.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/pcie-slots.md) — slots et largeur négociée.
+- [`equipment-rig/docs/bios-rig.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/bios-rig.md) — root ports PCH et bifurcation.

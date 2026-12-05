@@ -210,7 +210,7 @@ Enseignements :
 ## 8. 2026-12-01 — bitstream inerte `safe_idle` : la carte ne bloque plus le POST
 
 **Contexte.** Les 4 Storey Peak installées dans les 4 slots PCH x1 du rig GW-B856D
-empêchent le démarrage (cf. `../../equipment-rig/docs/stratix-pcie.md`). Une carte
+empêchent le démarrage (cf. [`equipment-rig/docs/stratix-pcie.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/stratix-pcie.md)). Une carte
 d'usine se configure en **endpoint PCIe x8** (BAR0 256 Mo) : ce n'est pas ce qu'un
 slot x1 attend, et le BIOS B85 n'a pas de repli. Objectif : une image qui ne présente
 **rien** au bus, persistante d'un démarrage à l'autre.

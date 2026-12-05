@@ -111,3 +111,10 @@ circulent.
 - Dimensionnement indicatif du ring à 4 nœuds : 4,8 Go/s utiles par lien ; le trafic
   d'activations typique (quelques centaines de Ko par itération) reste très en dessous du
   débit — **le ring n'est quasi jamais le goulot**, c'est la DDR3 (9,7 Go/s) qui l'est.
+
+## Voir aussi
+
+- [`projet-pcie-auto.md`](projet-pcie-auto.md) — multi-largeur et repli inerte.
+- [`projet-pcie-x1.md`](projet-pcie-x1.md) — bitstream x1 pour les slots PCH.
+- [`equipment-rig/docs/pcie-slots.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/pcie-slots.md) — les 3 PEG + 5 PCH du rig GW-B856D.
+- [`equipment-rig/docs/stratix-pcie.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/stratix-pcie.md) — placement des cartes dans le rig.

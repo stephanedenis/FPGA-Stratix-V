@@ -99,3 +99,7 @@ PSU avant de conclure.
 - [`../docs/carte-storey-peak.md`](../docs/carte-storey-peak.md) — matériel.
 - [`../docs/toolchain.md`](../docs/toolchain.md) — Quartus/JTAG/licence.
 - [`../docs/journal-bringup.md`](../docs/journal-bringup.md) — constats.
+- [`equipment-rig/docs/pcie-slots.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/pcie-slots.md) — slots et largeur négociée.
+- [`equipment-rig/docs/bios-rig.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/bios-rig.md) — root ports PCH, bifurcation.
+- [`equipment-rig/docs/stratix-pcie.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/stratix-pcie.md) — diagnostic « écran noir ».
+- [`bios-menu-capture`](https://github.com/stephanedenis/bios-menu-capture) — capture des menus BIOS.

@@ -202,9 +202,16 @@ quartus_sh --flow compile nipada_k1
 ## Voir aussi
 
 - **Banc matériel, réseau, BIOS, JTAG** : [`equipment-rig`](https://github.com/stephanedenis/equipment-rig) —
-  le rig GW-B856D, les slots PCIe, le BIOS, la programmation JTAG (SVF/OpenOCD), les captures.
+  le rig GW-B856D, les slots PCIe, le BIOS, les captures.
+- **Registre des cartes** : [`docs/inventaire-cartes.md`](docs/inventaire-cartes.md) — étiquettes,
+  sauvegardes d'usine, emplacement (dont le slot dans le rig).
+- **Hack 2ᵉ HIP** : `preload_me.so` — source et mode d'emploi dans
+  [`references/storey-peak/sv_second_pcie_hip/`](https://github.com/ruurdk/storey-peak/tree/main/sv_second_pcie_hip)
+  (récupéré par `tools/fetch_reference_design.sh`, non versionné ici).
 - **Modèle Drave** : [`Qtrinet`](https://github.com/stephanedenis/drave).
 - **Capture de menus BIOS** (outil générique) : [`bios-menu-capture`](https://github.com/stephanedenis/bios-menu-capture).
 
-Les procédures de **programmation** (SVF, OpenOCD, 2ᵉ HIP) et l'**inventaire des slots** sont
-décrites dans `equipment-rig/docs/` ; ce dépôt porte les designs et les builds.
+Les procédures de **programmation** (SVF, OpenOCD, hack 2ᵉ HIP) sont décrites **ici**
+([`safe_idle/README.md`](safe_idle/README.md), [`docs/toolchain.md`](docs/toolchain.md) §4) ;
+ce dépôt porte les designs et les builds. L'**inventaire des slots**, le BIOS et la NIC sur
+`PEG0` sont dans [`equipment-rig/docs/`](https://github.com/stephanedenis/equipment-rig/tree/main/docs).

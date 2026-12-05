@@ -165,6 +165,11 @@ le FPGA n'est pas reconfiguré). Ne jamais lancer deux `quartus_pgm` en
 parallèle : le script pose un verrou `flock`, mais un `openocd` manuel peut
 aussi entrer en conflit.
 
+Avec plusieurs cartes branchées en même temps, sélectionner le FT232H de la
+carte visée par `-c "ftdi_location <bus>-<port>"` (cf.
+[`../docs/toolchain.md`](../docs/toolchain.md) §4) ; sinon le programmateur
+prend le premier trouvé.
+
 Sur les quatre cartes du 2026-12-01, **trois avaient la même image d'usine**
 (sha256 `d309759d…`) et **la quatrième une révision différente**
 (`327f099e…`, même structure de flash mais bitstream différent). C'est
@@ -188,3 +193,6 @@ PCIe dans `dmesg` ; le rig boote en PXE normalement.
 - [`../docs/carte-storey-peak.md`](../docs/carte-storey-peak.md) — matériel, JTAG, flash.
 - [`../docs/toolchain.md`](../docs/toolchain.md) §4 — chaîne JTAG Quartus.
 - [`../docs/projet-pcie-x1.md`](../docs/projet-pcie-x1.md) — bitstream x1 (chantier distinct).
+- [`../docs/inventaire-cartes.md`](../docs/inventaire-cartes.md) — registre des cartes (étiquette, sauvegarde).
+- [`equipment-rig/docs/pcie-slots.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/pcie-slots.md) — slots du rig, NIC sur `PEG0`.
+- [`equipment-rig/docs/bios-rig.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/bios-rig.md) — POST bloqué, root ports PCH.

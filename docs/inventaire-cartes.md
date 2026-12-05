@@ -51,3 +51,10 @@ bash tools/jtag_scan.sh         # présence de la chaîne JTAG
 Pour identifier *quel bitstream* tourne, le USERCODE serait l'outil idéal — il
 suffirait de le graver différemment par carte. En attendant, c'est la flash de
 configuration qui porte l'identité : `backups/*.jic` + étiquette.
+
+## Voir aussi
+
+- [`../safe_idle/README.md`](../safe_idle/README.md) — écriture flash, sauvegarde d'usine, retour usine.
+- [`equipment-rig/docs/pcie-slots.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/pcie-slots.md) — slots du rig et largeur négociée.
+- [`equipment-rig/docs/bios-rig.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/bios-rig.md) — réglages BIOS pour voir les cartes.
+- [`carte-storey-peak.md`](carte-storey-peak.md) — matériel et JTAG.

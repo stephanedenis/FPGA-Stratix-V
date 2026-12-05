@@ -154,3 +154,11 @@ débranchement/rebranchement. Essayer un **autre câble** et un **port USB 2.0 a
 | [storey-peak](https://github.com/ruurdk/storey-peak) | Ressources et bring-up (Windows), pinouts |
 | [devops.lol/azure-fpga](https://www.devops.lol/azure-fpga/) | Bring-up Quartus, JTAG FT232H, Nios, LiteX |
 | [série de blogs part 1→8](https://j-marjanovic.io/stratix-v-accelerator-card-from-ebay-part-8.html) | Rétro-ingénierie complète : flash, DDR3, PCIe |
+
+## Voir aussi
+
+- [`../safe_idle/README.md`](../safe_idle/README.md) — bitstream inerte et programmation flash.
+- [`inventaire-cartes.md`](inventaire-cartes.md) — registre des quatre cartes.
+- [`equipment-rig/docs/pcie-slots.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/pcie-slots.md) — slots du rig, NIC sur `PEG0`.
+- [`equipment-rig/docs/stratix-pcie.md`](https://github.com/stephanedenis/equipment-rig/blob/main/docs/stratix-pcie.md) — réglages BIOS et diagnostic.
+- [`bios-menu-capture`](https://github.com/stephanedenis/bios-menu-capture) — capture des menus BIOS.
