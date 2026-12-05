@@ -198,3 +198,13 @@ cd qsf
 cp nipada_k1.qsf.template nipada_k1.qsf     # le .qpf est versionné
 quartus_sh --flow compile nipada_k1
 ```
+
+## Voir aussi
+
+- **Banc matériel, réseau, BIOS, JTAG** : [`equipment-rig`](https://github.com/stephanedenis/equipment-rig) —
+  le rig GW-B856D, les slots PCIe, le BIOS, la programmation JTAG (SVF/OpenOCD), les captures.
+- **Modèle Drave** : [`Qtrinet`](https://github.com/stephanedenis/drave).
+- **Capture de menus BIOS** (outil générique) : [`bios-menu-capture`](https://github.com/stephanedenis/bios-menu-capture).
+
+Les procédures de **programmation** (SVF, OpenOCD, 2ᵉ HIP) et l'**inventaire des slots** sont
+décrites dans `equipment-rig/docs/` ; ce dépôt porte les designs et les builds.

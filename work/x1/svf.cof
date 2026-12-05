@@ -1,0 +1,5 @@
+set_global_assignment -name FAMILY "Stratix V"
+set_global_assignment -name DEVICE 5SGSMD5K1F40C1
+set_global_assignment -name CONVERT_PROGRAMMING_FILE_INPUT_FILE "otma_bringup.sof"
+set_global_assignment -name CONVERT_PROGRAMMING_FILE_OUTPUT_FILE "otma_bringup.svf"
+set_global_assignment -name CONVERT_PROGRAMMING_FILE_OUTPUT_FORMAT "SVF"
