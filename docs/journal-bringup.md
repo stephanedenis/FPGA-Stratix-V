@@ -337,3 +337,17 @@ pas une précaution de principe.
   à 2 MHz. Prévoir le temps, ne pas interrompre.
 - L'écriture flash (32 Mo) est plus longue encore : la lancer en arrière-plan et
   surveiller, sans lancer d'autre opération JTAG en parallèle.
+
+## 2026-12-05 — Programmation SRAM des 4 cartes + énumération PCIe
+
+- **4/4 programmées** (SVF `work/x1/otma_bringup.svf`, 53 874 245 o, md5 `a067f1ea…c4e490`, OpenOCD 6 MHz,
+  `ftdi_location 1-3.1..4`) : 20 commandes, **0 erreur**, **42,84–42,88 s** chacune (total 171,5 s).
+- **0/4 énumérées** : les 4 root ports des slots FPGA sont **absents** de l'espace de configuration
+  (le BIOS ne crée un port PCH que si un endpoint a répondu au POST) ; rescan = 22→22 devices,
+  aucune ligne PCIe dans `dmesg`. Seul pont toujours présent : `00:01.0` (PEG x16), occupé par la NIC.
+- **Largeurs** : 0/4 mesurées. Design vérifié : **2 × HIP x8 Gen2** ; attendu **x8 en PEG0**, **x1 en slot PCH x1**.
+- **Preuve du mécanisme** : 02/12 = 11 devices, 0 port PCH ; 05/12 = 22 devices, 4 ports (les 4 devices
+  présents au POST). `00:1c.4–7` et `00:01.1/.2` absents (`setpci` : No devices selected).
+- **Recommandations** : carte FPGA dans **J6B2/PEG0** + NIC dans un slot PCH libéré (test x8, risque réseau) ;
+  activer **Root Ports 5–8** au BIOS (x1) ; **ne pas graver la flash** (`safe_idle` protège le POST).
+- **État** : SRAM chargée (volatile), flash intacte, `ftdi_sio` déchargé, aucun reboot.
