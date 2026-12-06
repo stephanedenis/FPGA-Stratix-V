@@ -25,8 +25,12 @@ if ! lsusb 2>/dev/null | grep -q "0403:"; then
     echo "   et laisse le port bloqué en état 'default')." >&2
 fi
 
+LOC_ARGS=()
+[ -n "${FTDI_LOCATION:-}" ] && LOC_ARGS=(-c "ftdi_location $FTDI_LOCATION")
+
 exec openocd \
     -f interface/ftdi/um232h.cfg \
+    "${LOC_ARGS[@]}" \
     -c "adapter speed $SPEED" \
     -c "transport select jtag" \
     -c "jtag newtap auto0 tap -irlen $IRLEN -expected-id $EXPECTED_ID" \
